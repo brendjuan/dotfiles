@@ -118,5 +118,6 @@ PROMPT="%{$fg[blue]%}%m%{$reset_color%} $PROMPT"
 
 export DEPOT_INSTALL_DIR="/home/bjax/.depot/bin"
 export PATH="$DEPOT_INSTALL_DIR:$PATH"
+alias emacs="emacs -nw"
 export VISUAL="emacs -nw"
 export EDITOR="$VISUAL"
