@@ -138,10 +138,10 @@ cwc.connect_signal("client::map", function(client)
 end)
 
 cwc.connect_signal("client::unmap", function(client)
+    if client.unmanaged then return end
+
     -- exit when the unmapped client is not the focused client.
     if client ~= cwc.client.focused() then return end
-    -- and for unmanaged client
-    if client.unmanaged then return end
 
     -- if the client container has more than one client then we focus just below the unmapped
     -- client

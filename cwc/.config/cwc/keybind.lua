@@ -335,7 +335,7 @@ for i = 1, 9 do
     end, { description = "toggle focused client on tag #" .. i_str, group = "tag" })
 end
 
-kbd.bind(MODKEY, "0", function()
+kbd.bind({ MODKEY, mod.SHIFT }, "0", function()
     local scrs = cwc.screen.get()
     for _, s in pairs(scrs) do
         cful.tag.viewnone(s)
