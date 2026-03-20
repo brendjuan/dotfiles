@@ -129,3 +129,7 @@ export PATH="$DEPOT_INSTALL_DIR:$PATH"
 alias emacs="emacs -nw"
 export VISUAL="emacs -nw"
 export EDITOR="$VISUAL"
+
+if lspci 2>/dev/null | grep -qi 'VGA.*Intel' && ! lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA\|VGA.*AMD.*Radeon'; then
+  export LIBGL_ALWAYS_SOFTWARE=0
+fi
