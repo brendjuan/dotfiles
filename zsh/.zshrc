@@ -145,3 +145,11 @@ export EDITOR="$VISUAL"
 if lspci 2>/dev/null | grep -qi 'VGA.*Intel' && ! lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA\|VGA.*AMD.*Radeon'; then
   export LIBGL_ALWAYS_SOFTWARE=0
 fi
+
+# pnpm
+export PNPM_HOME="/home/bjax/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
