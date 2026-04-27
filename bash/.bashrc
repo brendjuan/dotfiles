@@ -151,3 +151,11 @@ export EDITOR="$VISUAL"
 if lspci 2>/dev/null | grep -qi 'VGA.*Intel' && ! lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA\|VGA.*AMD.*Radeon'; then
   export LIBGL_ALWAYS_SOFTWARE=0
 fi
+
+if lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA'; then
+  export __NV_PRIME_RENDER_OFFLOAD=1
+  export __GLX_VENDOR_LIBRARY_NAME=nvidia
+  export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+elif lspci 2>/dev/null | grep -qi 'VGA.*AMD.*Radeon'; then
+  export DRI_PRIME=1
+fi
