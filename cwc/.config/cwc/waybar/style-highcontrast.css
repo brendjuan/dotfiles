@@ -56,8 +56,8 @@ window#waybar {
 }
 
 #custom-github {
-    padding: 0 6px;
-    margin: 2px 4px;
+    padding: 0 7px 0 5px;  /* octocat sits ~1px right — nudge left, match glitchcore */
+    margin: 2px 0;  /* flush against neighbors on both sides */
     font-size: 12px;
     font-weight: bold;
     color: #ffffff;
@@ -81,7 +81,7 @@ window#waybar {
 
 #custom-package {
     padding: 0 6px;
-    margin: 2px 4px;
+    margin: 2px 0;  /* flush against neighbors on both sides */
     font-size: 12px;
     font-weight: bold;
     color: #ffffff;
