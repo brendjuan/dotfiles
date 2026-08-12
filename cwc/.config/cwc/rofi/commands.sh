@@ -16,6 +16,7 @@ declare -A commands=(
     ["󰘬 Return Workspaces to Main"]="kitty --class float-term -o remember_window_size=no -o initial_window_width=110c -o initial_window_height=42c -e $HOME/.config/cwc/rofi/switch-main-workspaces.sh"
     ["󱒈 Workspace Grid"]="__workspace_grid"
     ["󰐊 Review Grid"]="__review_grid"
+    ["󰈈 Browse Reviews"]="~/.config/cwc/rofi/review-browser.sh"
     ["󰨞 VSCode Workspace"]="~/.config/cwc/rofi/vscode-workspace.sh"
     ["󰌁 High Contrast Toggle"]="~/.config/cwc/scripts/high-contrast.sh"
 )
