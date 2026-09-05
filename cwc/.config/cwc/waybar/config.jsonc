@@ -1,7 +1,4 @@
 {
-    // WAYBAR 9000 - the bar that haunts your desktop
-    // "it's not a bug, it's a feature" - every dev ever
-
     "layer": "top",
     "position": "top",
     "height": 16,
@@ -15,16 +12,9 @@
     },
 
     "custom/mouse": {
-        // logitech mouse (mx master 3s over bluetooth). the battery comes from
-        // the kernel's hidpp driver in sysfs, so polling needs no device access
-        // and never wakes the mouse. left click picks a dpi in rofi, right
-        // click opens a float terminal with `mx info`. both use ~/.local/bin/mx
-        // (stow package "mx"; run `mx setup` once for the permissions).
         "exec": "~/.config/cwc/scripts/mx-mouse.sh status",
         "return-type": "json",
         "interval": 10,
-        // the script raises this signal after a dpi change so the tooltip
-        // updates at once. keep both in sync.
         "signal": 9,
         "on-click": "~/.config/cwc/scripts/mx-mouse.sh pick",
         "on-click-right": "~/.config/cwc/scripts/mx-mouse.sh details"

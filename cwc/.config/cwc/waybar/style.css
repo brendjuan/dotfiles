@@ -1,5 +1,3 @@
-/* WAYBAR 9000 v3.0 - TOP SECRET FISH INTELLIGENCE EDITION */
-
 * {
     font-family: "Hack Nerd Font", monospace;
     font-size: 10px;
@@ -7,7 +5,6 @@
 }
 
 window#waybar {
-    /* classified void - deep ocean darkness */
     background-color: rgba(2, 0, 8, 0.92);
     color: #00ffb4;
 }
@@ -17,7 +14,6 @@ window#waybar {
     margin: 0;
     border: none;
     border-radius: 0;
-    /* ghosted out - lost signal in the deep */
     color: rgba(0, 255, 180, 0.22);
     background: transparent;
     font-size: 12px;
@@ -25,39 +21,33 @@ window#waybar {
 }
 
 #tags button.occupied {
-    /* something lives here - sonar contact */
     color: rgba(0, 255, 180, 0.60);
 }
 
 #tags button.focused {
-    /* ACTIVE - teal lock ring energy, red classification underline */
     color: #00ffb4;
     background-color: rgba(0, 255, 180, 0.08);
     border-bottom: 2px solid #ff0050;
 }
 
 #tags button.urgent {
-    /* SECURITY BREACH - classification red */
     color: #ff0050;
     background-color: rgba(255, 0, 80, 0.1);
 }
 
 #tags button:hover {
-    /* sonar ping on hover */
     color: #00ffd0;
     background-color: rgba(0, 255, 200, 0.06);
 }
 
 #custom-mouse {
-    /* logitech mouse battery — plain glyph whose color shows the battery state. dpi and details are one click away */
     padding: 0 8px;
-    margin-left: 6px;  /* breathing room after the last tray icon */
+    margin-left: 6px;
     font-size: 12px;
     color: #00ffb4;
 }
 
 #custom-mouse.off {
-    /* mouse not connected — ghosted */
     color: rgba(0, 255, 180, 0.28);
 }
 
@@ -67,12 +57,10 @@ window#waybar {
 }
 
 #custom-mouse.warning {
-    /* 20% or less — charge it soon */
     color: #ff5500;
 }
 
 #custom-mouse.critical {
-    /* 10% or less — the mouse is about to go quiet */
     color: #ff0050;
 }
 
@@ -83,15 +71,13 @@ window#waybar {
 
 #custom-recording {
     padding: 0 8px;
-    /* bleeding red - the eye is watching */
     color: #ff0050;
     font-weight: bold;
 }
 
 #custom-github {
-    /* github.com health — same chip treatment */
-    padding: 0 7px 0 5px;  /* octocat sat slightly right — shift it left 1px */
-    margin: 2px 0;  /* flush against neighbors on both sides */
+    padding: 0 7px 0 5px;
+    margin: 2px 0;
     font-size: 12px;
     font-weight: bold;
     color: #020008;
@@ -114,9 +100,8 @@ window#waybar {
 }
 
 #custom-package {
-    /* where-is-my-stuff telemetry — same chip treatment */
     padding: 0 6px;
-    margin: 2px 0;  /* flush against neighbors on both sides */
+    margin: 2px 0;
     font-size: 12px;
     font-weight: bold;
     color: #020008;
@@ -124,27 +109,23 @@ window#waybar {
 }
 
 #custom-package.green {
-    /* delivered / out for delivery — the box cometh */
     background-color: #00ffb4;
     color: #020008;
 }
 
 #custom-package.yellow {
-    /* label created or creds missing — schrödinger's shipment */
     background-color: #ffd000;
     color: #020008;
 }
 
 #custom-package.red {
-    /* delivery exception — the box is LOST IN THE VOID */
     background-color: #ff0050;
     color: #020008;
 }
 
 #custom-claude-usage {
-    /* claude session/weekly limit telemetry — same chip treatment */
-    padding: 0 8px 0 4px;  /* brain sits ~2px right of center — nudge left */
-    margin: 2px 4px 2px 0;  /* flush against previous chip on the left */
+    padding: 0 8px 0 4px;
+    margin: 2px 4px 2px 0;
     font-size: 12px;
     font-weight: bold;
     color: #020008;
@@ -152,25 +133,21 @@ window#waybar {
 }
 
 #custom-claude-usage.green {
-    /* under 75% — plenty of runway */
     background-color: #00ffb4;
     color: #020008;
 }
 
 #custom-claude-usage.yellow {
-    /* 75–85% — easing into the danger zone */
     background-color: #ffd000;
     color: #020008;
 }
 
 #custom-claude-usage.orange {
-    /* 85–90% — wrap it up, friend */
     background-color: #ff5500;
     color: #020008;
 }
 
 #custom-claude-usage.red {
-    /* >90% — context budget on fire */
     background-color: #ff0050;
     color: #020008;
 }
@@ -184,12 +161,10 @@ window#waybar {
 }
 
 #taskbar button:hover {
-    /* sonar pulse on hover */
     background-color: rgba(0, 255, 180, 0.10);
 }
 
 #taskbar button.active {
-    /* locked on - this one has your attention */
     background-color: rgba(0, 255, 180, 0.08);
     border-bottom: 2px solid #ff0050;
 }
@@ -198,13 +173,11 @@ window#waybar {
     padding: 0 8px;
     color: #ff0050;
     font-size: 11px;
-    /* first module on the right - no left divider needed */
 }
 
 #backlight {
     padding: 0 8px;
     color: #00ffb4;
-    /* teal scanline separators - sonar grid bleeds between segments */
     border-left: 1px solid rgba(0, 255, 180, 0.20);
 }
 
@@ -246,7 +219,6 @@ window#waybar {
 
 #clock {
     padding: 0 8px;
-    /* time is a classified construct */
     color: #ff0050;
     border-left: 1px solid rgba(0, 255, 180, 0.20);
 }
