@@ -109,7 +109,7 @@ lsb() {
     printf '%s\n' "$line"
   done
 }
-alias ls='lsb'
+# alias ls='lsb'
 
 if command -v direnv >/dev/null 2>&1; then
   eval "$(direnv hook zsh)"
