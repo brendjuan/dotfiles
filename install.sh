@@ -51,6 +51,21 @@ else
     fi
 fi
 
+SSH_DIR="$HOME/.ssh"
+WORK_KEY="$SSH_DIR/id_ed25519"
+PERSONAL_KEY="$SSH_DIR/id_ed25519_personal"
+mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
+if [ ! -e "$WORK_KEY" ]; then
+    echo "No work SSH key found, generating $WORK_KEY (you will be prompted for a passphrase)..."
+    ssh-keygen -t ed25519 -f "$WORK_KEY" -C "$WORK_GIT_EMAIL"
+    echo "Add $WORK_KEY.pub to your work GitHub account."
+fi
+if [ ! -e "$PERSONAL_KEY" ]; then
+    echo "No personal SSH key found, generating $PERSONAL_KEY (you will be prompted for a passphrase)..."
+    ssh-keygen -t ed25519 -f "$PERSONAL_KEY" -C "$PERSONAL_GIT_EMAIL"
+    echo "Add $PERSONAL_KEY.pub to your personal GitHub account."
+fi
+
 echo "Backing up existing files that would be overwritten..."
 
 BACKUP_TIMESTAMP=$(date +%Y%m%d_%H%M%S)
@@ -61,7 +76,10 @@ for pkg in "${PACKAGES[@]}"; do
     if [ -d "$DOTFILES_DIR/$pkg" ]; then
         while IFS= read -r rel_path; do
             target="$HOME/$rel_path"
-            if [ -e "$target" ] || [ -L "$target" ]; then
+            if [ -L "$target" ] && [ ! -e "$target" ]; then
+                echo "  removed broken symlink: ~/$rel_path -> $(readlink "$target")"
+                rm "$target"
+            elif [ -e "$target" ] || [ -L "$target" ]; then
                 mkdir -p "$BACKUP_DIR/$(dirname "$rel_path")"
                 cp -rL "$target" "$BACKUP_DIR/$rel_path"
                 echo "  backed up: ~/$rel_path"
@@ -97,6 +115,20 @@ git -C "$DOTFILES_DIR" checkout -- .
 echo "Applying config..."
 sedi "s|{{WORK_GIT_NAME}}|$WORK_GIT_NAME|g; s|{{WORK_GIT_EMAIL}}|$WORK_GIT_EMAIL|g" "$DOTFILES_DIR/git/.gitconfig"
 sedi "s|{{PERSONAL_GIT_NAME}}|$PERSONAL_GIT_NAME|g; s|{{PERSONAL_GIT_EMAIL}}|$PERSONAL_GIT_EMAIL|g" "$DOTFILES_DIR/git/.gitconfig-personal"
+
+mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
+SSH_CONFIG="$SSH_DIR/config"
+touch "$SSH_CONFIG" && chmod 600 "$SSH_CONFIG"
+if ! grep -qxF 'Include config.d/*.conf' "$SSH_CONFIG"; then
+    echo "Adding Include to ~/.ssh/config..."
+    if [ -s "$SSH_CONFIG" ]; then
+        sedi '1i\
+Include config.d/*.conf\
+' "$SSH_CONFIG"
+    else
+        echo 'Include config.d/*.conf' > "$SSH_CONFIG"
+    fi
+fi
 
 if [ "$DOTFILES_OS" = "Darwin" ]; then
     echo ""
