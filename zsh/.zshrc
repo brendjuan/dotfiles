@@ -46,9 +46,6 @@ alias emacs="emacs -nw"
 export VISUAL="emacs -nw"
 export EDITOR="$VISUAL"
 
-export OBSIDIAN_VAULT="$HOME/Documents/Base"
-export CLAUDE_OBSIDIAN_VAULT="$OBSIDIAN_VAULT/Claude"
-
 if lspci 2>/dev/null | grep -qi 'VGA.*Intel' && ! lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA\|VGA.*AMD.*Radeon'; then
   export LIBGL_ALWAYS_SOFTWARE=0
 fi
@@ -78,5 +75,4 @@ nom() { sudo systemctl "$1" nomad.service; }
 
 if command -v direnv >/dev/null 2>&1; then
   eval "$(direnv hook zsh)"
-
 fi
