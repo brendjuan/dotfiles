@@ -4,7 +4,7 @@
     "height": 16,
     "modules-left": ["dwl/tags"],
     "modules-center": ["wlr/taskbar"],
-    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "custom/github", "custom/claude-usage", "dwl/window", "backlight", "cpu", "memory", "pulseaudio", "battery", "clock"],
+    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "custom/github", "dwl/window", "backlight", "cpu", "memory", "pulseaudio", "battery", "clock"],
 
     "tray": {
         "icon-size": 14,
@@ -39,20 +39,6 @@
         "return-type": "json",
         "interval": 120,
         "on-click": "xdg-open https://www.githubstatus.com/"
-    },
-
-    "custom/package": {
-        "exec": "~/.config/cwc/scripts/package-tracker.py",
-        "return-type": "json",
-        "interval": 600,
-        "on-click": "~/.config/cwc/scripts/package-tracker.py --open"
-    },
-
-    "custom/claude-usage": {
-        "exec": "~/.config/cwc/scripts/claude-usage.py",
-        "return-type": "json",
-        "interval": 45,
-        "on-click": "kitty --app-id float-term --title 'CLAUDE USAGE' -o initial_window_width=92c -o initial_window_height=36c ~/.config/cwc/scripts/claude-dashboard.py"
     },
 
     "wlr/taskbar": {

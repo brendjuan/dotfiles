@@ -99,59 +99,6 @@ window#waybar {
     color: #020008;
 }
 
-#custom-package {
-    padding: 0 6px;
-    margin: 2px 0;
-    font-size: 12px;
-    font-weight: bold;
-    color: #020008;
-    background-color: rgba(0, 255, 180, 0.22);
-}
-
-#custom-package.green {
-    background-color: #00ffb4;
-    color: #020008;
-}
-
-#custom-package.yellow {
-    background-color: #ffd000;
-    color: #020008;
-}
-
-#custom-package.red {
-    background-color: #ff0050;
-    color: #020008;
-}
-
-#custom-claude-usage {
-    padding: 0 8px 0 4px;
-    margin: 2px 4px 2px 0;
-    font-size: 12px;
-    font-weight: bold;
-    color: #020008;
-    background-color: rgba(0, 255, 180, 0.22);
-}
-
-#custom-claude-usage.green {
-    background-color: #00ffb4;
-    color: #020008;
-}
-
-#custom-claude-usage.yellow {
-    background-color: #ffd000;
-    color: #020008;
-}
-
-#custom-claude-usage.orange {
-    background-color: #ff5500;
-    color: #020008;
-}
-
-#custom-claude-usage.red {
-    background-color: #ff0050;
-    color: #020008;
-}
-
 #taskbar button {
     padding: 0 3px;
     margin: 0;

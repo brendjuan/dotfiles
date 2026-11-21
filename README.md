@@ -101,7 +101,6 @@ Existing `~/.ssh/config` entries are preserved and backed up before the installe
 | `mx` | `mx` reads the battery and sets the DPI of a Logitech mouse. See [mx](#mx). |
 | `claude-diff` | `claude-diff` shows a git diff with a file tree and expandable context, in a kitty split next to Claude Code. See [claude-diff](#claude-diff). |
 | `claude` | Claude Code skills. No credentials or state. |
-| `apps` | Desktop entries for AppImage apps so rofi can start them. See [apps](#apps). |
 | `awesome` | Legacy X11 window manager config. See [awesome](#awesome). |
 
 `scripts/` holds tools that are not stowed:
@@ -139,11 +138,9 @@ The mode is on while `~/.cache/high-contrast-mode` exists.
 The script switches kitty, mako, waybar, rofi, VS Code, btop, the wallpaper, and the system color scheme.
 It does not edit files tracked in this repo, except the VS Code settings.
 
-### Waybar modules that need setup
+### Waybar setup
 
 - `custom/mouse` needs the `mx` package and one run of `mx setup`.
-- `custom/claude-usage` reads the Claude Code token from `~/.claude/.credentials.json`.
-- `custom/package` shows FedEx tracking. It is defined but not in the bar by default. To use it, add it to `modules-right` in `waybar/config.jsonc`, copy `packages.json.example` to `~/.config/cwc/packages.json`, and fill in the FedEx API credentials. Get them at developer.fedex.com: create a project, enable the Track API, and copy the production key and secret. A package entry may have a `url` field that replaces the page opened on click. The chip is hidden while the package list is empty.
 
 ## mx
 
@@ -189,22 +186,6 @@ Click a file in the tree or an arrow in a fold line. The mouse wheel scrolls.
 The kitty package binds `ctrl+shift+d` to open the split for the directory of the current window, or close it when it is open.
 Zsh completes the revisions with branches, tags, and `HEAD`, also after `..` and `...`, `--pr` with the open pull requests, and `--worktree` with the worktrees. The completion file lives in `~/.local/share/zsh/site-functions`, which `.zshrc` adds to `fpath`.
 From a Claude Code session, ask Claude to run `claude-diff --pane feat/a feat/b`. The split opens next to that session.
-
-## apps
-
-The desktop entries start `~/Applications/FinOps.AppImage`.
-The symlink points to the real, versioned file, which is outside the repo. On a new machine:
-
-```bash
-mkdir -p ~/Applications
-mv ~/Downloads/FinOps-*.AppImage ~/Applications/
-chmod +x ~/Applications/*.AppImage
-ln -sfn FinOps-2.6.1.AppImage ~/Applications/FinOps.AppImage
-```
-
-Use the file names you downloaded in the `ln` commands.
-To update an app, replace the AppImage and point the symlink at the new file.
-The optional launcher icon goes at `~/.local/share/icons/finops.png`.
 
 ## awesome
 
