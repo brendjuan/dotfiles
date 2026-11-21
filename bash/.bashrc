@@ -121,38 +121,3 @@ else
 fi
 
 nom() { sudo systemctl "$1" nomad.service; }
-
-lsb() {
-  local cur name b line clean longfmt=0 a onecol=-1 coloropt=
-  [ -t 1 ] && coloropt=--color=always
-  cur=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-  for a in "$@"; do
-    case $a in
-      --) break ;;
-      --format=long|--format=verbose) longfmt=1 ;;
-      --*) ;;
-      -*l*) longfmt=1 ;;
-    esac
-  done
-  [ "$longfmt" -eq 1 ] && onecol=
-  command ls $onecol $coloropt "$@" | while IFS= read -r line; do
-    clean=$(printf '%s\n' "$line" | sed 's/\x1b\[[0-9;]*m//g')
-    case $clean in total\ *|"") printf '%s\n' "$line"; continue ;; esac
-    if [ "$longfmt" -eq 1 ]; then
-      name=$(printf '%s\n' "$clean" | awk '{for(i=9;i<=NF;i++)printf "%s%s",$i,(i<NF?" ":"")}')
-    else
-      name=$clean
-    fi
-    name=${name%% -> *}
-    case $name in .|..) printf '%s\n' "$line"; continue ;; esac
-    if [ -d "$name" ]; then
-      b=$(git -C "$name" rev-parse --abbrev-ref HEAD 2>/dev/null)
-      if [ -n "$b" ] && [ "$b" != "$cur" ]; then
-        printf '%s \033[33m(%s)\033[0m\n' "$line" "$b"
-        continue
-      fi
-    fi
-    printf '%s\n' "$line"
-  done
-}
-alias ls='lsb'
