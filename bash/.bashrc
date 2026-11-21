@@ -73,7 +73,7 @@ if ! shopt -oq posix; then
 fi
 if [ -z "$SSH_AUTH_SOCK" ]; then
     eval "$(ssh-agent -s)" > /dev/null
-    ssh-add ~/.ssh/id_ed25519_personal ~/.ssh/id_ed25519 2> /dev/null
+    ssh-add ~/.ssh/dotfiles-keys/personal ~/.ssh/dotfiles-keys/work 2> /dev/null
 fi
 
 export PATH="$HOME/.local/bin:$PATH"

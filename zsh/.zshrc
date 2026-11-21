@@ -2,7 +2,7 @@ export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="lambda"
 
-zstyle :omz:plugins:ssh-agent identities id_ed25519_personal id_ed25519
+zstyle :omz:plugins:ssh-agent identities dotfiles-keys/personal dotfiles-keys/work
 
 plugins=(git bazel bun colored-man-pages colorize command-not-found cp dirhistory docker docker-compose emoji golang history kitty mise nomad pip podman python rsync rust ssh ssh-agent sudo task tmux uv)
 if [[ "$OSTYPE" == darwin* ]]; then

@@ -24,10 +24,11 @@ cp config.env.example config.env
 `install.sh` does this, in order:
 
 1. Seeds the local files that git does not track: on Linux the lock screen and wallpaper images, on macOS `kitty/current-theme.conf` from `dark.conf`.
-2. Copies every file it would replace to `backups/<timestamp>/`.
-3. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links single files, so programs that write into `~/.claude` or `~/.config/Code` never write into this repo.
-4. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`.
-5. Linux only: asks whether to install the legacy Awesome WM package.
+2. Asks for personal and work SSH private-key paths. Missing keys are generated only after confirmation.
+3. Copies every file it would replace to `backups/<timestamp>/`.
+4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links single files, so programs that write into `~/.claude` or `~/.config/Code` never write into this repo.
+5. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
+6. Linux only: asks whether to install the legacy Awesome WM package.
 
 `restore.sh` unlinks the packages and copies a backup back into `$HOME`.
 
@@ -62,6 +63,25 @@ This file is not tracked.
 |---|---|---|
 | `WORK_GIT_NAME`, `WORK_GIT_EMAIL` | `~/.gitconfig` | Default git identity |
 | `PERSONAL_GIT_NAME`, `PERSONAL_GIT_EMAIL` | `~/.gitconfig-personal` | Git identity for repositories under `~/Personal/` |
+| `PERSONAL_SSH_KEY`, `WORK_SSH_KEY` | `install.sh` | Optional existing private-key paths; skip the key-path prompts. Accept absolute paths, `~/` paths, or paths relative to the directory where you run the installer. |
+
+### SSH keys
+
+The installer lists keys with `.pub` files and asks for the personal and work private-key paths.
+For example, an existing RSA key can be selected as `~/.ssh/id_rsa`.
+Use the private-key path, without `.pub`. Pressing Enter accepts the displayed path;
+if it is missing, generation requires a separate confirmation and prompts for a passphrase.
+Set `PERSONAL_SSH_KEY` and `WORK_SSH_KEY` in `config.env` to use existing keys without prompts.
+
+Keys stay where they are. The installer creates symlinks at `~/.ssh/dotfiles-keys/personal`
+and `~/.ssh/dotfiles-keys/work`; SSH, Bash, and Zsh use those links.
+On reruns, the prompts default to the previously selected paths.
+
+`github.com` and `github-work` use the work key; `github-personal` uses the personal key.
+For a personal repository, use a remote such as `git@github-personal:OWNER/REPO.git`.
+The git identity selected by `~/Personal/` controls commit authorship; the remote's SSH host selects the authentication key.
+New public keys must be added to the corresponding GitHub account.
+Existing `~/.ssh/config` entries are preserved and backed up before the installer prepends its Include.
 
 ## Packages
 
@@ -69,6 +89,7 @@ This file is not tracked.
 |---|---|
 | `zsh`, `bash` | Shell setup. depot, mise, and pnpm are enabled only when they are installed. |
 | `git` | Git config with git-lfs and a second identity for `~/Personal/` |
+| `ssh` | GitHub SSH hosts for the selected personal and work keys |
 | `kitty` | Terminal. `current-theme.conf` is a local file. On Linux the high-contrast toggle writes it, on macOS `install.sh` seeds it from `dark.conf`. |
 | `tmux` | Terminal features for tmux inside kitty |
 | `mako` | Notification daemon |
@@ -97,6 +118,7 @@ The other packages are Linux desktop parts with no such program.
 |---|---|
 | `zsh` | zsh is the default shell, and Oh My Zsh runs on it. The `debian`, `ubuntu`, `yum`, and `systemd` plugins are replaced by `brew` and `macos`. |
 | `git` | Same program. `brew bundle` installs git-lfs and gh. |
+| `ssh` | Same OpenSSH config and key selection as Linux. |
 | `kitty` | kitty.app from Homebrew. It reads `~/.config/kitty/kitty.conf` on macOS too, and the cask links `kitty` and `kitten` into the PATH. |
 | `tmux` | Same program |
 | `vscode-macos` | VS Code reads `~/Library/Application Support/Code/User/settings.json`. This package links the shared settings file at that path. |

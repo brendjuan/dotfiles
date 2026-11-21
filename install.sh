@@ -52,19 +52,87 @@ else
 fi
 
 SSH_DIR="$HOME/.ssh"
-WORK_KEY="$SSH_DIR/id_ed25519"
-PERSONAL_KEY="$SSH_DIR/id_ed25519_personal"
 mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
-if [ ! -e "$WORK_KEY" ]; then
-    echo "No work SSH key found, generating $WORK_KEY (you will be prompted for a passphrase)..."
-    ssh-keygen -t ed25519 -f "$WORK_KEY" -C "$WORK_GIT_EMAIL"
-    echo "Add $WORK_KEY.pub to your work GitHub account."
-fi
-if [ ! -e "$PERSONAL_KEY" ]; then
-    echo "No personal SSH key found, generating $PERSONAL_KEY (you will be prompted for a passphrase)..."
-    ssh-keygen -t ed25519 -f "$PERSONAL_KEY" -C "$PERSONAL_GIT_EMAIL"
-    echo "Add $PERSONAL_KEY.pub to your personal GitHub account."
-fi
+SSH_KEY_DIR="$SSH_DIR/dotfiles-keys"
+
+select_ssh_key() {
+    local account="$1" default_key="$2" configured_key="$3" email="$4"
+    local key_path answer
+
+    if [ -L "$SSH_KEY_DIR/$account" ]; then
+        default_key=$(readlink "$SSH_KEY_DIR/$account")
+        case "$default_key" in
+            /*) ;;
+            *) default_key="$SSH_KEY_DIR/$default_key" ;;
+        esac
+    fi
+
+    while true; do
+        if [ -n "$configured_key" ]; then
+            key_path="$configured_key"
+        else
+            if ! read -r -p "Path to $account SSH private key [$default_key]: " key_path; then
+                echo "Set PERSONAL_SSH_KEY and WORK_SSH_KEY in config.env for unattended installs." >&2
+                exit 1
+            fi
+            key_path="${key_path:-$default_key}"
+        fi
+
+        case "$key_path" in
+            \~) key_path="$HOME" ;;
+            \~/*) key_path="$HOME/${key_path:2}" ;;
+            /*) ;;
+            *) key_path="$PWD/$key_path" ;;
+        esac
+
+        if [[ "$key_path" == *.pub ]]; then
+            echo "Select the private key, without the .pub suffix." >&2
+        elif [ -f "$key_path" ] && [ -r "$key_path" ]; then
+            SELECTED_SSH_KEY="$key_path"
+            return
+        elif [ -e "$key_path" ] || [ -L "$key_path" ] || [ -e "$key_path.pub" ] || [ -L "$key_path.pub" ]; then
+            echo "Cannot use $key_path; refusing to overwrite an existing file or key pair." >&2
+        elif [ ! -d "$(dirname "$key_path")" ]; then
+            echo "The directory for $key_path does not exist." >&2
+        else
+            if read -r -p "No key at $key_path. Generate a new Ed25519 key there? [y/N] " answer \
+                && [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]]; then
+                ssh-keygen -t ed25519 -f "$key_path" -C "$email"
+                echo "Add $key_path.pub to your $account GitHub account."
+                SELECTED_SSH_KEY="$key_path"
+                return
+            fi
+            echo "Choose an existing $account private key, or confirm generation of a new one." >&2
+        fi
+
+        if [ -n "$configured_key" ]; then
+            exit 1
+        fi
+    done
+}
+
+echo "Select SSH keys (existing keys stay in their original locations)."
+echo "Existing keys with public-key files:"
+for public_key in "$SSH_DIR"/*.pub; do
+    [ -f "$public_key" ] || continue
+    printf '  %s\n' "${public_key%.pub}"
+done
+select_ssh_key personal "$SSH_DIR/id_ed25519_personal" "${PERSONAL_SSH_KEY:-}" "$PERSONAL_GIT_EMAIL"
+PERSONAL_KEY="$SELECTED_SSH_KEY"
+select_ssh_key work "$SSH_DIR/id_ed25519" "${WORK_SSH_KEY:-}" "$WORK_GIT_EMAIL"
+WORK_KEY="$SELECTED_SSH_KEY"
+
+# Check alias conflicts before Stow changes any files.
+for account in personal work; do
+    if [ "$account" = personal ]; then key_path="$PERSONAL_KEY"; else key_path="$WORK_KEY"; fi
+    for suffix in '' .pub; do
+        key_link="$SSH_KEY_DIR/$account$suffix"
+        if [ -e "$key_link" ] && [ ! -L "$key_link" ] && [ ! "$key_path$suffix" -ef "$key_link" ]; then
+            echo "Refusing to replace $key_link; move it aside or select it as the $account key." >&2
+            exit 1
+        fi
+    done
+done
 
 echo "Backing up existing files that would be overwritten..."
 
@@ -84,10 +152,27 @@ for pkg in "${PACKAGES[@]}"; do
                 cp -rL "$target" "$BACKUP_DIR/$rel_path"
                 echo "  backed up: ~/$rel_path"
                 backed_up=1
+                # Clear conflicts after backing them up so Stow never adopts
+                # home-directory contents over local changes in the repo.
+                if [ -L "$target" ] && [ "$target" -ef "$DOTFILES_DIR/$pkg/$rel_path" ]; then
+                    continue
+                fi
+                if [ -f "$target" ] || [ -L "$target" ]; then
+                    rm "$target"
+                fi
             fi
         done < <(cd "$DOTFILES_DIR/$pkg" && find . \( -type f -o -type l \) | sed 's|^\./||')
     fi
 done
+
+# The Include below is managed outside Stow, so back it up separately.
+SSH_CONFIG="$SSH_DIR/config"
+if [ -e "$SSH_CONFIG" ]; then
+    mkdir -p "$BACKUP_DIR/.ssh"
+    cp -pL "$SSH_CONFIG" "$BACKUP_DIR/.ssh/config"
+    echo "  backed up: ~/.ssh/config"
+    backed_up=1
+fi
 
 if [ "$backed_up" -eq 1 ]; then
     echo "Backups saved to: $BACKUP_DIR"
@@ -102,32 +187,49 @@ echo "Stowing dotfiles from $DOTFILES_DIR"
 for pkg in "${PACKAGES[@]}"; do
     if [ -d "$DOTFILES_DIR/$pkg" ]; then
         echo "  -> $pkg"
-        stow -d "$DOTFILES_DIR" -t "$HOME" --adopt --no-folding "$pkg"
+        stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding "$pkg"
     else
         echo "  !! $pkg not found, skipping"
     fi
 done
 
 echo ""
-echo "Restoring repo state (undoing any adopted diffs)..."
-git -C "$DOTFILES_DIR" checkout -- .
+echo "Restoring Git identity templates..."
+# Generated configs may have skip-worktree set to hide their local values.
+git -C "$DOTFILES_DIR" checkout --ignore-skip-worktree-bits -- git/.gitconfig git/.gitconfig-personal
 
 echo "Applying config..."
 sedi "s|{{WORK_GIT_NAME}}|$WORK_GIT_NAME|g; s|{{WORK_GIT_EMAIL}}|$WORK_GIT_EMAIL|g" "$DOTFILES_DIR/git/.gitconfig"
 sedi "s|{{PERSONAL_GIT_NAME}}|$PERSONAL_GIT_NAME|g; s|{{PERSONAL_GIT_EMAIL}}|$PERSONAL_GIT_EMAIL|g" "$DOTFILES_DIR/git/.gitconfig-personal"
 
-mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
-SSH_CONFIG="$SSH_DIR/config"
+mkdir -p "$SSH_KEY_DIR" && chmod 700 "$SSH_KEY_DIR"
+for account in personal work; do
+    if [ "$account" = personal ]; then key_path="$PERSONAL_KEY"; else key_path="$WORK_KEY"; fi
+    for suffix in '' .pub; do
+        key_link="$SSH_KEY_DIR/$account$suffix"
+        if [ "$key_path$suffix" -ef "$key_link" ]; then
+            continue
+        fi
+        if [ -f "$key_path$suffix" ]; then
+            ln -sfn "$key_path$suffix" "$key_link"
+        elif [ -L "$key_link" ]; then
+            rm "$key_link"
+        fi
+    done
+done
+
 touch "$SSH_CONFIG" && chmod 600 "$SSH_CONFIG"
-if ! grep -qxF 'Include config.d/*.conf' "$SSH_CONFIG"; then
+ssh_include_header=$'Include config.d/*.conf\n\nHost *'
+if [ "$(head -n 3 "$SSH_CONFIG")" != "$ssh_include_header" ]; then
     echo "Adding Include to ~/.ssh/config..."
-    if [ -s "$SSH_CONFIG" ]; then
-        sedi '1i\
-Include config.d/*.conf\
-' "$SSH_CONFIG"
-    else
-        echo 'Include config.d/*.conf' > "$SSH_CONFIG"
-    fi
+    ssh_config_tmp=$(mktemp "$SSH_DIR/config.XXXXXX")
+    {
+        # Reset the Host context left by included files before existing settings.
+        printf '%s\n' "$ssh_include_header"
+        sed '/^Include config\.d\/\*\.conf$/d' "$SSH_CONFIG"
+    } > "$ssh_config_tmp"
+    cat "$ssh_config_tmp" > "$SSH_CONFIG"
+    rm "$ssh_config_tmp"
 fi
 
 if [ "$DOTFILES_OS" = "Darwin" ]; then
