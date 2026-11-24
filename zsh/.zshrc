@@ -43,6 +43,7 @@ if [ -d "$HOME/.local/share/pnpm" ]; then
 fi
 
 alias emacs="emacs -nw"
+[ "$TERM" = "xterm-kitty" ] && alias ssh="TERM=xterm ssh"
 export VISUAL="emacs -nw"
 export EDITOR="$VISUAL"
 
