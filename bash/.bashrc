@@ -75,7 +75,9 @@ if [ -z "$SSH_AUTH_SOCK" ]; then
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-. "$HOME/.cargo/env"
+if [ -r "$HOME/.cargo/env" ]; then
+  . "$HOME/.cargo/env"
+fi
 
 if [ -d "$HOME/.depot/bin" ]; then
   export DEPOT_INSTALL_DIR="$HOME/.depot/bin"

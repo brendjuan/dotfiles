@@ -7,7 +7,7 @@ allowed-tools: [Read, Glob, Grep, Bash]
 
 # NASA / JPL "Power of Ten" Code Review
 
-Review the target code against Gerard J. Holzmann's *Power of Ten: Rules for Developing Safety-Critical Code* (JPL, 2006). Produce a structured report. Do not rewrite code unless the user explicitly asks.
+Review the target code against Gerard J. Holzmann's 2006 rules for safety-critical code. Produce a structured report. Do not rewrite code unless the user explicitly asks. [The Power of 10](https://spinroot.com/gerard/pdf/Power_of_Ten.pdf)
 
 ## Scope resolution
 
@@ -36,12 +36,12 @@ If a rule genuinely does not apply to the language (e.g. rule 9 in pure Python w
 ## The ten rules
 
 1. **Simple control flow.** No `goto`, `setjmp`/`longjmp`, or recursion (direct or indirect). Use iteration with bounded loops.
-2. **All loops have a fixed upper bound.** A statically verifiable iteration cap that a checker could prove. `while (true)` event loops at the top level are the documented exception.
+2. **Give loops a fixed upper bound.** A checker must be able to prove the bound statically. For intentionally nonterminating loops, a checker must be able to prove statically that the loop cannot terminate.
 3. **No dynamic memory allocation after initialization.** Heap use is confined to startup; steady-state code uses pre-allocated buffers / arenas / pools.
 4. **Short functions.** ≤ ~60 lines (one printed page), one logical unit of work per function.
 5. **Assertion density ≥ 2 per function, on average.** Assertions must be side-effect-free and check anomalous conditions that "should never happen." Assertion failures must trigger a defined recovery action, not just be silently compiled out.
 6. **Smallest possible data scope.** Declare every variable at the tightest scope that works. No gratuitous globals or module-level mutable state.
-7. **Check every return value; validate every parameter.** Non-void return values must be used or explicitly discarded. Parameters must be validated at the callee before use.
+7. **Check return values and validate parameters.** The caller must check non-void return values. It may explicitly discard a value when success and failure warrant the same response. The callee must validate its parameters before use.
 8. **Limit the preprocessor.** Use header includes and simple macros that expand to complete syntactic units. Minimize conditional compilation. Exclude token pasting, variadic macros, and recursive macros. In other languages, prefer a function when it can replace metaprogramming.
 9. **Restrict pointer use.** At most one level of dereference per expression. No function pointers (→ forbids indirect dispatch that defeats static analysis). (Language-adapted: limit deep chains and dynamic dispatch.)
 10. **Require zero warnings.** Compile from the first day of development with the strictest warning settings and resolve all warnings. Run at least one strong static analyzer daily and resolve all warnings it reports.

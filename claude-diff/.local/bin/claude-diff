@@ -942,7 +942,8 @@ def main():
         nargs="?",
         const="current",
         metavar="NUMBER|URL",
-        help="a GitHub pull request, as pushed; alone, the one of the current branch (needs gh)",
+        help="a GitHub pull request from origin, as pushed. URLs supply only the PR number. "
+        "Use --pr alone for the current branch's pull request (needs gh).",
     )
     what.add_argument(
         "--local",

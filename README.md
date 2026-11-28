@@ -18,8 +18,8 @@ On Linux, install GNU Stow, Bash 4 or later, Git, and the OpenSSH client tools. 
 ```bash
 git clone <repo-url> ~/Personal/dotfiles
 cd ~/Personal/dotfiles
-cp config.env.example config.env
-"$EDITOR" config.env
+test -f config.env || cp config.env.example config.env
+vi config.env
 ./install.sh
 ```
 
@@ -32,7 +32,9 @@ cp config.env.example config.env
 5. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
 6. Linux only: asks whether to install the legacy Awesome WM package.
 
-`./restore.sh` asks you to select a backup, unlinks the default packages, and restores saved files to their original paths. Backups made by the current installer also restore previous SSH key symlinks and remove aliases that still match the ones created during install. A new SSH config is removed if it still contains only the generated header.
+`./restore.sh` asks you to select a backup and restores saved files to their original paths in your home directory. With GNU Stow installed, it first unlinks the default packages for the current operating system. If you installed the optional Awesome WM overlay, remove it separately.
+
+Backups made by the current installer also restore previous SSH key symlinks and remove aliases that still match the ones created during install. A new SSH config is removed if it still contains only the generated header.
 
 To link or unlink a single package:
 
@@ -43,14 +45,16 @@ stow --no-folding -D -t "$HOME" kitty
 
 ### Install on macOS
 
-`brew bundle` installs what the macOS packages need: stow, git, git-lfs, gh, tmux, uv, emacs, kitty, and VS Code.
-Oh My Zsh has no Homebrew formula, so its own installer runs first.
+Run these commands from the dotfiles directory. `brew bundle` installs stow, git, git-lfs, gh, tmux, uv, emacs, kitty, and VS Code.
+The Oh My Zsh step runs only if `~/.oh-my-zsh` is missing. `--keep-zshrc` preserves your existing `.zshrc` so `install.sh` can back it up.
 
 ```bash
 brew bundle
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-cp config.env.example config.env
-"$EDITOR" config.env
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+fi
+test -f config.env || cp config.env.example config.env
+emacs -nw config.env
 ./install.sh
 ```
 
@@ -59,7 +63,7 @@ The [macOS](#macos) section lists which packages are included and why.
 
 ## config.env
 
-This file is not tracked.
+`config.env` is local to the checkout. The installer writes your Git names and email addresses into the tracked files `git/.gitconfig` and `git/.gitconfig-personal`. Keep those generated values out of commits, including after using `restore.sh` to restore your home files.
 
 | Variable | Used by | Meaning |
 |---|---|---|
@@ -105,7 +109,7 @@ If `~/.ssh/config` is a symlink, the installer makes a local copy for the manage
 | `mx` | `mx` reads the battery and sets the DPI of a Logitech mouse. See [mx](#mx). |
 | `ghdeb` | Downloads `.deb` files from GitHub Actions artifacts. See [ghdeb](#ghdeb). |
 | `claude-diff` | `claude-diff` shows a git diff with a file tree and expandable context, in a kitty split next to Claude Code. See [claude-diff](#claude-diff). |
-| `claude` | Claude Code skills. No credentials or state. |
+| `claude` | Global Claude Code instructions and the `nasa-review` skill |
 | `awesome` | Legacy X11 window manager config. See [awesome](#awesome). |
 
 `scripts/` holds tools that are not stowed:
@@ -127,7 +131,8 @@ The other packages are Linux desktop parts with no such program.
 | `tmux` | Same program |
 | `vscode-macos` | VS Code reads `~/Library/Application Support/Code/User/settings.json`. This package links the shared settings file at that path. |
 | `claude` | Same program, same `~/.claude` directory |
-| `k4`, `claude-diff` | They only need kitty, uv, and gh. |
+| `k4` | Launches kitty with four panes |
+| `claude-diff` | Uses Git and `uv`. PR mode uses `gh`, and split mode uses kitty. |
 | `ghdeb` | Works with the Bash included with macOS. `brew bundle` installs `gh`. |
 
 The `shell` package uses `lspci` for GPU detection when it is available.
@@ -136,6 +141,8 @@ The `shell` package uses `lspci` for GPU detection when it is available.
 
 Install cwc with the `cwcle`, `flayout`, and `dwl-ipc` plugins, plus Waybar with the `dwl/tags` and `dwl/window` modules. The desktop config also uses Mako, swaybg, swayidle, swaylock, a Wayland-capable rofi, and kitty. Startup also launches CopyQ and `playerctld`.
 
+Battery and device notifications use `notify-send`. For the battery overlays, install Python 3, PyGObject with the GTK 3 and GTK Layer Shell typelibs, and Pycairo. Waybar and rofi use Hack Nerd Font.
+
 Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi. `MOD+H` focuses the window to the left.
 `MOD+CTRL+R` reloads the compositor config. `MOD+C` opens a menu of custom commands.
 
@@ -143,8 +150,9 @@ Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi.
 
 `MOD+F6`, the waybar button, and the `MOD+C` menu all run `scripts/high-contrast.sh`.
 The mode is on while `~/.cache/high-contrast-mode` exists.
-The script switches kitty, mako, waybar, rofi, VS Code, btop, the wallpaper, and the system color scheme.
-It does not edit files tracked in this repo, except the VS Code settings.
+The script switches kitty, Mako, Waybar, rofi, VS Code, btop, the wallpaper, and the system color scheme.
+The toggle needs `flock`. Inverting the wallpaper uses ImageMagick's `convert`, and the system color scheme uses `gsettings` with the `org.gnome.desktop.interface` schema. The toggle uses `cwctl` to reload cwc and apply the border colors.
+The VS Code integration requires `jq` and a settings file that parses as plain JSON. With the Stow link in place, it edits the tracked VS Code settings.
 
 ### Waybar setup
 
@@ -177,7 +185,8 @@ The installer links `ghdeb` on Linux and macOS. It requires Bash and an authenti
 
 `claude-diff` is a terminal diff viewer in the style of GitHub's "Files changed" tab.
 A file tree with line counts sits above the diff of the selected file, and the unchanged lines between hunks are folded until you expand them.
-It reloads every two seconds while files or branches change. It needs `uv`, which installs the Textual library on the first run.
+It checks for local changes every two seconds. It needs Git and `uv`. The script requires Python 3.12 or later, and `uv` installs the Textual library on the first run.
+PR mode needs an authenticated `gh` and fetches from the current checkout's GitHub `origin`. A PR URL supplies only the number, so use a URL from that repository. Split commands need a kitty window with remote control enabled.
 
 | Command | Effect |
 |---|---|
@@ -185,7 +194,7 @@ It reloads every two seconds while files or branches change. It needs `uv`, whic
 | `claude-diff main` | Working tree against `main` |
 | `claude-diff feat/a feat/b` | What `feat/b` adds on top of `feat/a`, like a pull request |
 | `claude-diff feat/a..feat/b` | Plain two-point diff |
-| `claude-diff --pr 42` | A GitHub pull request, by number or URL, fetched through `gh`. `--pr` alone takes the pull request of the current branch. |
+| `claude-diff --pr 42` | PR 42 on `origin`, as pushed. `--pr` alone takes the pull request of the current branch. |
 | `claude-diff --pr --local` | The local branch of the pull request against its base branch on origin. When the branch is checked out, uncommitted changes are included. |
 | `claude-diff --worktree NAME ...` | Run against another worktree of the repository, by directory name, branch, or path. Working-tree comparisons include its uncommitted changes. |
 | `claude-diff --pane ...` | Open the viewer in a kitty split to the right of the current window, 45 percent wide |
