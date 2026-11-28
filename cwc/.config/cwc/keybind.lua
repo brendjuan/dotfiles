@@ -435,7 +435,7 @@ local function fmt_mods(names)
     end
     return table.concat(parts, "+")
 end
-bind_release(MODKEY, "h", function()
+bind_release(MODKEY, "F2", function()
     local groups, gnames = {}, {}
     for _, kb in ipairs(cwc.kbd.default_member or {}) do
         local desc = kb.description or ""

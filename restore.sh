@@ -17,7 +17,7 @@ i=1
 for dir in "$BACKUP_BASE"/*/; do
     [ -d "$dir" ] || continue
     name=$(basename "$dir")
-    backups+=("$dir")
+    backups+=("${dir%/}")
     echo "  $i) $name"
     i=$((i + 1))
 done
@@ -36,6 +36,7 @@ if ! [[ "$choice" =~ ^[0-9]+$ ]] || [ "$choice" -lt 1 ] || [ "$choice" -gt ${#ba
 fi
 
 BACKUP_DIR="${backups[$((choice - 1))]}"
+RESTORE_METADATA="$BACKUP_DIR/.dotfiles-restore"
 echo ""
 echo "Restoring from: $(basename "$BACKUP_DIR")"
 echo ""
@@ -43,35 +44,54 @@ echo ""
 if command -v stow &>/dev/null; then
     for pkg in "${PACKAGES[@]}"; do
         if [ -d "$DOTFILES_DIR/$pkg" ]; then
-            stow -d "$DOTFILES_DIR" -t "$HOME" -D "$pkg" 2>/dev/null || true
+            stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding -D "$pkg" 2>/dev/null || true
         fi
     done
 fi
 
 restored=0
-while IFS= read -r backed_file; do
+while IFS= read -r -d '' backed_file; do
     rel_path="${backed_file#"$BACKUP_DIR"/}"
+    case "$rel_path" in .dotfiles-restore/*) continue ;; esac
     target="$HOME/$rel_path"
-    target_dir=$(dirname "$target")
-
-    mkdir -p "$target_dir"
+    mkdir -p "$(dirname "$target")"
 
     if [ -L "$target" ]; then
         rm "$target"
+    elif [ -d "$target" ]; then
+        echo "Cannot restore ~/$rel_path over a directory." >&2
+        exit 1
     fi
 
-    if [ -d "$backed_file" ]; then
-        cp -r "$backed_file" "$target"
-    else
-        cp "$backed_file" "$target"
-    fi
+    cp -pP "$backed_file" "$target"
     echo "  restored: ~/$rel_path"
     restored=1
-done < <(find "$BACKUP_DIR" -type f -print)
+done < <(find "$BACKUP_DIR" \( -type f -o -type l \) -print0)
+
+SSH_CONFIG="$HOME/.ssh/config"
+if [ -f "$RESTORE_METADATA/created-ssh-config" ] &&
+    [ -f "$SSH_CONFIG" ] && [ ! -L "$SSH_CONFIG" ] &&
+    cmp -s "$RESTORE_METADATA/created-ssh-config" "$SSH_CONFIG"; then
+    rm "$SSH_CONFIG"
+    echo "  removed: ~/.ssh/config"
+    restored=1
+fi
+
+for name in personal personal.pub work work.pub; do
+    created_link="$RESTORE_METADATA/created-key-links/$name"
+    rel_path=".ssh/dotfiles-keys/$name"
+    key_link="$HOME/$rel_path"
+    if [ -L "$created_link" ] && [ -L "$key_link" ] &&
+        [ "$(readlink "$created_link")" = "$(readlink "$key_link")" ]; then
+        rm "$key_link"
+        echo "  removed: ~/$rel_path"
+        restored=1
+    fi
+done
 
 if [ "$restored" -eq 1 ]; then
     echo ""
-    echo "Done! Files restored from backup."
+    echo "Done! Restored backup."
 else
     echo "No files found in that backup."
 fi

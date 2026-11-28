@@ -1,7 +1,7 @@
 # dotfiles
 
 Linux desktop configuration managed with [GNU Stow](https://www.gnu.org/software/stow/).
-Every top-level directory is a Stow package. Stow links the files inside it into `$HOME`.
+Stow links the configuration and command packages listed below into `$HOME`.
 The terminal and editor packages also install on macOS. See [macOS](#macos).
 
 ![Tiling layout with VS Code, neofetch, and btop](screenshots/tiling.png)
@@ -12,6 +12,8 @@ The terminal and editor packages also install on macOS. See [macOS](#macos).
 </p>
 
 ## Install
+
+On Linux, install GNU Stow, Bash 4 or later, Git, and the OpenSSH client tools. For Zsh, install Oh My Zsh in `~/.oh-my-zsh`. If you use the Wayland desktop, see the [cwc requirements](#cwc).
 
 ```bash
 git clone <repo-url> ~/Personal/dotfiles
@@ -25,18 +27,18 @@ cp config.env.example config.env
 
 1. Seeds the local files that git does not track: on Linux the lock screen and wallpaper images, on macOS `kitty/current-theme.conf` from `dark.conf`.
 2. Asks for personal and work SSH private-key paths. Missing keys are generated only after confirmation.
-3. Copies every file it would replace to `backups/<timestamp>/`.
-4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links single files, so programs that write into `~/.claude` or `~/.config/Code` never write into this repo.
+3. Saves existing files in a timestamped directory under `backups/`. The backup also records SSH paths created during setup.
+4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links individual files. Changes made through a symlink, such as edits to the shared VS Code settings, reach the repo.
 5. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
 6. Linux only: asks whether to install the legacy Awesome WM package.
 
-`restore.sh` unlinks the packages and copies a backup back into `$HOME`.
+`./restore.sh` asks you to select a backup, unlinks the default packages, and restores saved files to their original paths. Backups made by the current installer also restore previous SSH key symlinks and remove aliases that still match the ones created during install. A new SSH config is removed if it still contains only the generated header.
 
 To link or unlink a single package:
 
 ```bash
-stow -t ~ kitty
-stow -D -t ~ kitty
+stow --no-folding -t "$HOME" kitty
+stow --no-folding -D -t "$HOME" kitty
 ```
 
 ### Install on macOS
@@ -82,6 +84,7 @@ For a personal repository, use a remote such as `git@github-personal:OWNER/REPO.
 The git identity selected by `~/Personal/` controls commit authorship; the remote's SSH host selects the authentication key.
 New public keys must be added to the corresponding GitHub account.
 Existing `~/.ssh/config` entries are preserved and backed up before the installer prepends its Include.
+If `~/.ssh/config` is a symlink, the installer makes a local copy for the managed config and saves the original symlink in the backup.
 
 ## Packages
 
@@ -100,6 +103,7 @@ Existing `~/.ssh/config` entries are preserved and backed up before the installe
 | `vscode-macos` | The same VS Code settings, linked at `~/Library/Application Support/Code/User/`, where VS Code reads them on macOS. |
 | `k4` | `k4 [dir]` opens kitty with four windows in a 2x2 grid |
 | `mx` | `mx` reads the battery and sets the DPI of a Logitech mouse. See [mx](#mx). |
+| `ghdeb` | Downloads `.deb` files from GitHub Actions artifacts. See [ghdeb](#ghdeb). |
 | `claude-diff` | `claude-diff` shows a git diff with a file tree and expandable context, in a kitty split next to Claude Code. See [claude-diff](#claude-diff). |
 | `claude` | Claude Code skills. No credentials or state. |
 | `awesome` | Legacy X11 window manager config. See [awesome](#awesome). |
@@ -124,12 +128,15 @@ The other packages are Linux desktop parts with no such program.
 | `vscode-macos` | VS Code reads `~/Library/Application Support/Code/User/settings.json`. This package links the shared settings file at that path. |
 | `claude` | Same program, same `~/.claude` directory |
 | `k4`, `claude-diff` | They only need kitty, uv, and gh. |
+| `ghdeb` | Works with the Bash included with macOS. `brew bundle` installs `gh`. |
 
 The `shell` package uses `lspci` for GPU detection when it is available.
 
 ## cwc
 
-Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+H` lists them in rofi.
+Install cwc with the `cwcle`, `flayout`, and `dwl-ipc` plugins, plus Waybar with the `dwl/tags` and `dwl/window` modules. The desktop config also uses Mako, swaybg, swayidle, swaylock, a Wayland-capable rofi, and kitty. Startup also launches CopyQ and `playerctld`.
+
+Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi. `MOD+H` focuses the window to the left.
 `MOD+CTRL+R` reloads the compositor config. `MOD+C` opens a menu of custom commands.
 
 ### High-contrast mode
@@ -141,7 +148,7 @@ It does not edit files tracked in this repo, except the VS Code settings.
 
 ### Waybar setup
 
-- `custom/mouse` needs the `mx` package and one run of `mx setup`.
+- `custom/mouse` reads battery status from Linux sysfs. For the click actions that show device details or set DPI, install the `mx` package and run `mx setup` once to grant access to the mouse.
 
 ## mx
 
@@ -160,6 +167,12 @@ It works over Bluetooth or a USB cable, but not through a Unifying or Bolt recei
 When several Logitech devices are connected, `mx` picks the one that looks most like a mouse.
 To choose by hand, pass `--device` with part of the device name or a `/dev/hidraw` node, or set `MX_DEVICE`.
 
+## ghdeb
+
+`ghdeb RUN_URL [ARTIFACT_NAME]` or `ghdeb OWNER/REPO RUN_ID [ARTIFACT_NAME]` downloads GitHub Actions artifacts and moves any `.deb` files into the current directory. The optional artifact name selects an exact match. Files with matching names in the current directory are replaced.
+
+The installer links `ghdeb` on Linux and macOS. It requires Bash and an authenticated GitHub CLI (`gh`).
+
 ## claude-diff
 
 `claude-diff` is a terminal diff viewer in the style of GitHub's "Files changed" tab.
@@ -174,7 +187,7 @@ It reloads every two seconds while files or branches change. It needs `uv`, whic
 | `claude-diff feat/a..feat/b` | Plain two-point diff |
 | `claude-diff --pr 42` | A GitHub pull request, by number or URL, fetched through `gh`. `--pr` alone takes the pull request of the current branch. |
 | `claude-diff --pr --local` | The local branch of the pull request against its base branch on origin. When the branch is checked out, uncommitted changes are included. |
-| `claude-diff --worktree NAME ...` | Run against another worktree of the repository, by directory name, branch, or path. Its uncommitted changes are included. |
+| `claude-diff --worktree NAME ...` | Run against another worktree of the repository, by directory name, branch, or path. Working-tree comparisons include its uncommitted changes. |
 | `claude-diff --pane ...` | Open the viewer in a kitty split to the right of the current window, 45 percent wide |
 | `claude-diff --toggle ...` | Open the split, or close it when it is already open |
 | `claude-diff --close` | Close the split for this repository |

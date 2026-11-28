@@ -11,7 +11,7 @@ The API is modeled on AwesomeWM: a global `cwc` object plus the `cuteful` and `g
 
 - `rc.lua`: entry point. Applies `conf.lua`, runs `oneshot.lua` on first start, loads the key and mouse bindings and the battery monitor, configures screens, and defines client rules and signal handlers.
 - `conf.lua`: the table passed to `config.init()` (cursor, keyboard, border, gaps).
-- `keybind.lua`: keyboard bindings through `cwc.kbd.bind()`. `MODKEY` is `mod.LOGO`, or `mod.ALT` in a nested session. `MOD+W` enters a submap for moving floating windows.
+- `keybind.lua` defines keyboard bindings through `cwc.kbd.bind()`. `MODKEY` is `mod.LOGO`, or `mod.ALT` in a nested session. `MOD+F2` opens the cheatsheet. `MOD+W` enters a submap for moving and resizing floating windows.
 - `mousebind.lua`: pointer bindings, swipe gestures, and a keyboard-as-mouse submap (`MOD+Z`).
 - `oneshot.lua`: startup-only work: plugins, autostart programs, environment variables.
 - `battery.lua`: low-battery warnings. Starts the overlay scripts in `scripts/`.

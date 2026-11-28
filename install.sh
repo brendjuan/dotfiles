@@ -137,8 +137,33 @@ done
 echo "Backing up existing files that would be overwritten..."
 
 BACKUP_TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR="$DOTFILES_DIR/backups/$BACKUP_TIMESTAMP"
-backed_up=0
+mkdir -p "$DOTFILES_DIR/backups"
+BACKUP_DIR=$(mktemp -d "$DOTFILES_DIR/backups/$BACKUP_TIMESTAMP.XXXXXX")
+RESTORE_METADATA="$BACKUP_DIR/.dotfiles-restore"
+mkdir "$RESTORE_METADATA"
+
+SSH_CONFIG="$SSH_DIR/config"
+ssh_include_header=$'Include config.d/*.conf\n\nHost *'
+if [ -e "$SSH_CONFIG" ] && [ ! -f "$SSH_CONFIG" ]; then
+    echo "Cannot use $SSH_CONFIG as an SSH config file." >&2
+    exit 1
+fi
+if [ -f "$SSH_CONFIG" ] || [ -L "$SSH_CONFIG" ]; then
+    mkdir -p "$BACKUP_DIR/.ssh"
+    cp -pP "$SSH_CONFIG" "$BACKUP_DIR/.ssh/config"
+    echo "  backed up: ~/.ssh/config"
+else
+    printf '%s\n' "$ssh_include_header" > "$RESTORE_METADATA/created-ssh-config"
+fi
+
+for name in personal personal.pub work work.pub; do
+    key_link="$SSH_KEY_DIR/$name"
+    if [ -L "$key_link" ]; then
+        mkdir -p "$BACKUP_DIR/.ssh/dotfiles-keys"
+        cp -P "$key_link" "$BACKUP_DIR/.ssh/dotfiles-keys/"
+        echo "  backed up: ~/.ssh/dotfiles-keys/$name"
+    fi
+done
 
 for pkg in "${PACKAGES[@]}"; do
     if [ -d "$DOTFILES_DIR/$pkg" ]; then
@@ -151,7 +176,6 @@ for pkg in "${PACKAGES[@]}"; do
                 mkdir -p "$BACKUP_DIR/$(dirname "$rel_path")"
                 cp -rL "$target" "$BACKUP_DIR/$rel_path"
                 echo "  backed up: ~/$rel_path"
-                backed_up=1
                 # Clear conflicts after backing them up so Stow never adopts
                 # home-directory contents over local changes in the repo.
                 if [ -L "$target" ] && [ "$target" -ef "$DOTFILES_DIR/$pkg/$rel_path" ]; then
@@ -165,21 +189,7 @@ for pkg in "${PACKAGES[@]}"; do
     fi
 done
 
-# The Include below is managed outside Stow, so back it up separately.
-SSH_CONFIG="$SSH_DIR/config"
-if [ -e "$SSH_CONFIG" ]; then
-    mkdir -p "$BACKUP_DIR/.ssh"
-    cp -pL "$SSH_CONFIG" "$BACKUP_DIR/.ssh/config"
-    echo "  backed up: ~/.ssh/config"
-    backed_up=1
-fi
-
-if [ "$backed_up" -eq 1 ]; then
-    echo "Backups saved to: $BACKUP_DIR"
-else
-    echo "  (no existing files to back up)"
-    rmdir "$BACKUP_DIR" 2>/dev/null || true
-fi
+echo "Backups saved to: $BACKUP_DIR"
 
 echo ""
 echo "Stowing dotfiles from $DOTFILES_DIR"
@@ -211,6 +221,10 @@ for account in personal work; do
             continue
         fi
         if [ -f "$key_path$suffix" ]; then
+            if [ ! -e "$key_link" ] && [ ! -L "$key_link" ]; then
+                mkdir -p "$RESTORE_METADATA/created-key-links"
+                ln -s "$key_path$suffix" "$RESTORE_METADATA/created-key-links/$account$suffix"
+            fi
             ln -sfn "$key_path$suffix" "$key_link"
         elif [ -L "$key_link" ]; then
             rm "$key_link"
@@ -218,19 +232,19 @@ for account in personal work; do
     done
 done
 
-touch "$SSH_CONFIG" && chmod 600 "$SSH_CONFIG"
-ssh_include_header=$'Include config.d/*.conf\n\nHost *'
-if [ "$(head -n 3 "$SSH_CONFIG")" != "$ssh_include_header" ]; then
+if [ ! -f "$SSH_CONFIG" ] || [ -L "$SSH_CONFIG" ] || [ "$(head -n 3 "$SSH_CONFIG")" != "$ssh_include_header" ]; then
     echo "Adding Include to ~/.ssh/config..."
     ssh_config_tmp=$(mktemp "$SSH_DIR/config.XXXXXX")
     {
         # Reset the Host context left by included files before existing settings.
         printf '%s\n' "$ssh_include_header"
-        sed '/^Include config\.d\/\*\.conf$/d' "$SSH_CONFIG"
+        if [ -f "$SSH_CONFIG" ]; then
+            sed '/^Include config\.d\/\*\.conf$/d' "$SSH_CONFIG"
+        fi
     } > "$ssh_config_tmp"
-    cat "$ssh_config_tmp" > "$SSH_CONFIG"
-    rm "$ssh_config_tmp"
+    mv -f "$ssh_config_tmp" "$SSH_CONFIG"
 fi
+chmod 600 "$SSH_CONFIG"
 
 if [ "$DOTFILES_OS" = "Darwin" ]; then
     echo ""

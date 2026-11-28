@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Download .deb file(s) from a GitHub Actions run's artifacts into the cwd.
-# Usage: ghdeb <run-url | owner/repo run-id> [artifact-name-filter]
+# Usage: ghdeb <run-url | owner/repo run-id> [artifact-name]
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-  echo "usage: ghdeb <run-url | owner/repo run-id> [artifact-name-filter]" >&2
+  echo "usage: ghdeb <run-url | owner/repo run-id> [artifact-name]" >&2
   exit 1
 fi
 
 if [[ $1 =~ github\.com/([^/]+/[^/]+)/actions/runs/([0-9]+) ]]; then
-  repo=${BASH_REMATCH[1]}; run=${BASH_REMATCH[2]}; filter=${2:-}
+  repo=${BASH_REMATCH[1]}; run=${BASH_REMATCH[2]}; artifact_name=${2:-}
 elif [[ $# -ge 2 && $2 =~ ^[0-9]+$ ]]; then
-  repo=$1; run=$2; filter=${3:-}
+  repo=$1; run=$2; artifact_name=${3:-}
 else
   echo "ghdeb: could not parse run URL" >&2
   exit 1
@@ -21,16 +21,17 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 args=(-R "$repo" -D "$tmp")
-[[ -n $filter ]] && args+=(-n "$filter")
+[[ -n $artifact_name ]] && args+=(-n "$artifact_name")
 gh run download "$run" "${args[@]}"
 
-mapfile -t debs < <(find "$tmp" -type f -name '*.deb')
-if [[ ${#debs[@]} -eq 0 ]]; then
+found=0
+while IFS= read -r -d '' deb; do
+  mv -f "$deb" ./
+  basename "$deb"
+  found=1
+done < <(find "$tmp" -type f -name '*.deb' -print0)
+
+if [[ $found -eq 0 ]]; then
   echo "ghdeb: no .deb found in run $run artifacts" >&2
   exit 1
 fi
-
-for d in "${debs[@]}"; do
-  mv -f "$d" ./
-  echo "$(basename "$d")"
-done
