@@ -4,16 +4,13 @@ case $- in
 esac
 
 HISTCONTROL=ignoreboth
-
-shopt -s histappend
-
 HISTSIZE=1000
 HISTFILESIZE=2000
-
-shopt -s checkwinsize
+shopt -s histappend
 
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
+shopt -s checkwinsize
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
     debian_chroot=$(cat /etc/debian_chroot)
 fi
@@ -71,6 +68,7 @@ if ! shopt -oq posix; then
     . /etc/bash_completion
   fi
 fi
+
 if [ -z "$SSH_AUTH_SOCK" ]; then
     eval "$(ssh-agent -s)" > /dev/null
     ssh-add ~/.ssh/dotfiles-keys/personal ~/.ssh/dotfiles-keys/work 2> /dev/null
@@ -96,26 +94,6 @@ if [ -d "$HOME/.local/share/pnpm" ]; then
   esac
 fi
 
-alias emacs="emacs -nw"
-[ "$TERM" = "xterm-kitty" ] && alias ssh="TERM=xterm ssh"
-export VISUAL="emacs -nw"
-export EDITOR="$VISUAL"
-
-if lspci 2>/dev/null | grep -qi 'VGA.*Intel' && ! lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA\|VGA.*AMD.*Radeon'; then
-  export LIBGL_ALWAYS_SOFTWARE=0
+if [ -r "$HOME/.config/shell/common.sh" ]; then
+  . "$HOME/.config/shell/common.sh"
 fi
-
-if lspci 2>/dev/null | grep -qi 'VGA.*NVIDIA'; then
-  prime-run() {
-    __NV_PRIME_RENDER_OFFLOAD=1 \
-    __GLX_VENDOR_LIBRARY_NAME=nvidia \
-    __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
-    "$@"
-  }
-elif lspci 2>/dev/null | grep -qi 'VGA.*AMD.*Radeon'; then
-  prime-run() { DRI_PRIME=1 "$@"; }
-else
-  prime-run() { "$@"; }
-fi
-
-nom() { sudo systemctl "$1" nomad.service; }

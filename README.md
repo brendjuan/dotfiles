@@ -87,7 +87,8 @@ Existing `~/.ssh/config` entries are preserved and backed up before the installe
 
 | Package | What it holds |
 |---|---|
-| `zsh`, `bash` | Shell setup. depot, mise, and pnpm are enabled only when they are installed. |
+| `zsh`, `bash` | Shell-specific startup files and tool setup |
+| `shell` | Shared interactive settings in `~/.config/shell/common.sh` |
 | `git` | Git config with git-lfs and a second identity for `~/Personal/` |
 | `ssh` | GitHub SSH hosts for the selected personal and work keys |
 | `kitty` | Terminal. `current-theme.conf` is a local file. On Linux the high-contrast toggle writes it, on macOS `install.sh` seeds it from `dark.conf`. |
@@ -124,7 +125,7 @@ The other packages are Linux desktop parts with no such program.
 | `claude` | Same program, same `~/.claude` directory |
 | `k4`, `claude-diff` | They only need kitty, uv, and gh. |
 
-The zsh config runs on both systems. It uses `lspci` for Linux GPU detection and defines shortcuts for Linux services managed by `systemctl`.
+The `shell` package uses `lspci` for GPU detection when it is available.
 
 ## cwc
 
