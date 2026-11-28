@@ -13,7 +13,7 @@ The terminal and editor packages also install on macOS. See [macOS](#macos).
 
 ## Install
 
-On Linux, install GNU Stow, Bash 4 or later, Git, and the OpenSSH client tools. For Zsh, install Oh My Zsh in `~/.oh-my-zsh`. If you use the Wayland desktop, see the [cwc requirements](#cwc).
+On Linux, install GNU Stow, Bash 4 or later, Git, and the OpenSSH client tools before running `install.sh`. On Debian and Ubuntu, the packages are `stow`, `bash`, `git`, and `openssh-client`. See [Dependencies](#dependencies) for the programs the linked configs use.
 
 ```bash
 git clone <repo-url> ~/Personal/dotfiles
@@ -45,7 +45,7 @@ stow --no-folding -D -t "$HOME" kitty
 
 ### Install on macOS
 
-Run these commands from the dotfiles directory. `brew bundle` installs stow, git, git-lfs, gh, tmux, uv, emacs, kitty, and VS Code.
+Run these commands from the dotfiles directory with Homebrew installed. `brew bundle` installs the tools, apps, and VS Code extension listed in the [Brewfile](Brewfile). Run `brew bundle check --verbose` to see which entries are missing.
 The Oh My Zsh step runs only if `~/.oh-my-zsh` is missing. `--keep-zshrc` preserves your existing `.zshrc` so `install.sh` can back it up.
 
 ```bash
@@ -60,6 +60,21 @@ emacs -nw config.env
 
 `install.sh` detects macOS with `uname` and stows the packages in `MACOS_PACKAGES`.
 The [macOS](#macos) section lists which packages are included and why.
+
+## Dependencies
+
+`packages.sh` lists the configs and scripts linked by Stow. The table below lists the software they use on Linux and macOS. The Linux desktop has additional requirements under [cwc](#cwc) and [Awesome WM](#awesome).
+
+| Config or command | Software it uses |
+|---|---|
+| `zsh`, `bash`, `shell` | Zsh with [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) in `~/.oh-my-zsh`, or Bash for the Linux `.bashrc`. Both set Emacs as the editor and use OpenSSH for the agent and GitHub keys. |
+| Optional shell integrations | `mise`, `direnv` (Zsh), Bun (Zsh), Cargo via rustup, Depot CLI, pnpm, and Pixi (Zsh) have startup hooks or PATH entries. On Linux, `lspci` (pciutils) enables GPU detection, `bash-completion` adds Bash completions, and `notify-send` (libnotify) powers Bash's `alert` alias. |
+| `git`, `ssh` | Git, Git LFS (`git-lfs`), and OpenSSH (`ssh`, `ssh-keygen`, `ssh-agent`, `ssh-add`). |
+| `kitty`, `k4` | Kitty for the terminal, custom tab bar, and four-pane layout. `k4` uses Bash. The `Ctrl+Shift+D` shortcut uses `claude-diff`. |
+| `tmux` | tmux 3.3 or later for `allow-passthrough`, plus the `tmux-256color` terminfo entry. [tmux 3.3 manual](https://raw.githubusercontent.com/tmux/tmux/3.3/tmux.1) |
+| `vscode`, `vscode-macos` | Visual Studio Code and the `anthropic.claude-code` extension for the configured Claude panel. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) |
+| `claude` | Claude Code reads `~/.claude/CLAUDE.md` and the `nasa-review` skill. [Claude Code installation](https://code.claude.com/docs/en/setup) |
+| `ghdeb`, `claude-diff` | `ghdeb` needs Bash and an authenticated GitHub CLI (`gh`). `claude-diff` needs Git, `uv`, and Python 3.12 or later, which `uv` can provision. PR mode also needs authenticated `gh`, and split mode needs Kitty. |
 
 ## config.env
 
@@ -112,9 +127,10 @@ If `~/.ssh/config` is a symlink, the installer makes a local copy for the manage
 | `claude` | Global Claude Code instructions and the `nasa-review` skill |
 | `awesome` | Legacy X11 window manager config. See [awesome](#awesome). |
 
-`scripts/` holds tools that are not stowed:
+The optional image generators live in `scripts/`.
 
-- `gen_lockscreen.py` and `glitch-wallpaper.sh` generate the lock screen and wallpaper images. They need Pillow and ImageMagick.
+- `gen_lockscreen.py` uses Python 3 and Pillow. It looks for `JetBrainsMonoNLNerdFont-Regular.ttf` and `JetBrainsMonoNLNerdFont-Bold.ttf` in `~/.local/share/fonts/NerdFonts/` and falls back to Pillow's default font. [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases)
+- `glitch-wallpaper.sh` uses Bash, ImageMagick's `convert`, and Hack Nerd Font for annotations.
 
 ## macOS
 
@@ -135,13 +151,20 @@ The other packages are Linux desktop parts with no such program.
 | `claude-diff` | Uses Git and `uv`. PR mode uses `gh`, and split mode uses kitty. |
 | `ghdeb` | Works with the Bash included with macOS. `brew bundle` installs `gh`. |
 
-The `shell` package uses `lspci` for GPU detection when it is available.
-
 ## cwc
 
-Install cwc with the `cwcle`, `flayout`, and `dwl-ipc` plugins, plus Waybar with the `dwl/tags` and `dwl/window` modules. The desktop config also uses Mako, swaybg, swayidle, swaylock, a Wayland-capable rofi, and kitty. Startup also launches CopyQ and `playerctld`.
+Install cwc and `cwctl` with the `cwcle`, `flayout`, and `dwl-ipc` plugins. Use a Waybar build with the `dwl/tags`, `dwl/window`, `wlr/taskbar`, and `pulseaudio` modules. [cwc installation](https://github.com/Cudiph/cwcwm#building-and-installation) · [cwc plugins](https://github.com/Cudiph/cwcwm/tree/main/plugins) · [Waybar module manuals](https://github.com/Alexays/Waybar/tree/master/man)
 
-Battery and device notifications use `notify-send`. For the battery overlays, install Python 3, PyGObject with the GTK 3 and GTK Layer Shell typelibs, and Pycairo. Waybar and rofi use Hack Nerd Font.
+| Desktop feature | Software it uses |
+|---|---|
+| Session startup | Mako (`mako` and `makoctl`), swaybg, swayidle, swaylock, CopyQ, Playerctl (`playerctld`), and `dbus-update-activation-environment` in a D-Bus session with a systemd user environment. |
+| Authentication and X11 compatibility | KDE's Polkit agent (`polkit-kde-agent-1` on Debian and Ubuntu). `oneshot.lua` points to `/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1`, so edit that path if your distro installs it elsewhere. For the X11 startup hook, the config calls `xhost` on Xwayland display `:1`. |
+| Launcher, menus, and appearance | Wayland-capable rofi, Kitty, Hack Nerd Font (Mako, Waybar, and rofi), the Papirus icon theme (`Papirus-dark`), and the `Bibata-Modern-Classic` cursor theme. The menus and Waybar actions use `pgrep` and `pkill` (procps). [Rofi Wayland support](https://github.com/davatorium/rofi#wayland-support) |
+| Device and battery notifications | Python 3, `notify-send` (libnotify), and `udevadm` for device events. Battery overlays also use PyGObject with Cairo support, Pycairo, and the GTK 3, GTK Layer Shell, and Pango/PangoCairo typelibs. The edge flash uses Hack Nerd Font with Noto Sans CJK JP as a fallback. On Debian, install `python3-gi-cairo` and `gir1.2-gtklayershell-0.1` with the system Python. [Debian's Python Cairo bindings](https://packages.debian.org/stable/python/python3-gi-cairo) · [Debian's GTK Layer Shell bindings](https://packages.debian.org/stable/introspection/gir1.2-gtklayershell-0.1) |
+| Screenshots and recording | `grim` captures screenshots, `slurp` selects a region, CopyQ receives screenshots, and `wf-recorder` records video. |
+| Media and brightness controls | `brightnessctl`, Playerctl (`playerctl`), `pactl` (PulseAudio client tools), and `wpctl` (WirePlumber). On PipeWire, `pactl` and Waybar's `pulseaudio` module use the `pipewire-pulse` service. |
+| App shortcuts and menus | Firefox, Thunderbird, Quod Libet (`quodlibet`), `xdg-open`, `python` on PATH for the calculator key, `btop` for the Waybar CPU and memory buttons, VS Code (`code`) for the workspace menu, and NetworkManager (`/usr/bin/nmtui`) for the network menu. |
+| High-contrast toggle | `flock` (util-linux), `killall` (psmisc), and `notify-send`. Wallpaper inversion uses ImageMagick (`convert`), the system theme uses GLib's `gsettings` with GNOME Desktop Schemas, and the VS Code integration uses `jq`. |
 
 Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi. `MOD+H` focuses the window to the left.
 `MOD+CTRL+R` reloads the compositor config. `MOD+C` opens a menu of custom commands.
@@ -151,8 +174,8 @@ Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi.
 `MOD+F6`, the waybar button, and the `MOD+C` menu all run `scripts/high-contrast.sh`.
 The mode is on while `~/.cache/high-contrast-mode` exists.
 The script switches kitty, Mako, Waybar, rofi, VS Code, btop, the wallpaper, and the system color scheme.
-The toggle needs `flock`. Inverting the wallpaper uses ImageMagick's `convert`, and the system color scheme uses `gsettings` with the `org.gnome.desktop.interface` schema. The toggle uses `cwctl` to reload cwc and apply the border colors.
-The VS Code integration requires `jq` and a settings file that parses as plain JSON. With the Stow link in place, it edits the tracked VS Code settings.
+The toggle uses `cwctl` to reload cwc and `gsettings` to set `org.gnome.desktop.interface color-scheme`.
+The VS Code integration requires a settings file that parses as plain JSON. With the Stow link in place, it edits the tracked VS Code settings.
 
 ### Waybar setup
 
@@ -161,7 +184,7 @@ The VS Code integration requires `jq` and a settings file that parses as plain J
 ## mx
 
 `mx` talks HID++ to a Logitech mouse through its `/dev/hidraw` node.
-It works over Bluetooth or a USB cable, but not through a Unifying or Bolt receiver. It needs only Python 3.
+It works over Bluetooth or a USB cable, but not through a Unifying or Bolt receiver. It needs Python 3 and Linux hidraw support. `mx setup` also needs `sudo` and `udevadm`.
 
 | Command | Effect |
 |---|---|
@@ -215,3 +238,6 @@ From a Claude Code session, ask Claude to run `claude-diff --pane feat/a feat/b`
 Legacy X11 setup, kept as a fallback. `install.sh` asks before installing it.
 It clones [awesome-copycats](https://github.com/lcpz/awesome-copycats) into `~/.config/awesome` and links this repo's `rc.lua` and `theme.lua` on top.
 Skip it on new machines.
+
+Install Awesome WM 4.x in an X11 session and the Terminus font. The clone includes the `lain` and `freedesktop` Lua modules and the theme assets.
+Startup calls `urxvtd` (rxvt-unicode), `unclutter`, and the local `~/.screenlayout/just-laptop.sh` display script. The shortcuts and widgets use Kitty, Firefox, `xsel`, `xbacklight`, `amixer` (ALSA utilities), `mpc` with an MPD server, `ncmpcpp`, and a `screenshot` command on PATH.
