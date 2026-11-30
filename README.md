@@ -127,6 +127,8 @@ If `~/.ssh/config` is a symlink, the installer makes a local copy for the manage
 | `claude` | Global Claude Code instructions and the `nasa-review` skill |
 | `awesome` | Legacy X11 window manager config. See [awesome](#awesome). |
 
+`install.sh` also runs `scripts/install-agent-skills.sh`. It installs the self-updating [mattpocock/skills](https://github.com/mattpocock/skills) plugin into each of Claude Code, Codex, and GitHub Copilot CLI that is on `PATH`. For Copilot it also merges `extraKnownMarketplaces` into `~/.copilot/settings.json` with `jq`. Run it directly to add the skills without re-running the installer.
+
 The optional image generators live in `scripts/`.
 
 - `gen_lockscreen.py` uses Python 3 and Pillow. It looks for `JetBrainsMonoNLNerdFont-Regular.ttf` and `JetBrainsMonoNLNerdFont-Bold.ttf` in `~/.local/share/fonts/NerdFonts/` and falls back to Pillow's default font. [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases)

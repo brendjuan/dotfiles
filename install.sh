@@ -246,6 +246,10 @@ if [ ! -f "$SSH_CONFIG" ] || [ -L "$SSH_CONFIG" ] || [ "$(head -n 3 "$SSH_CONFIG
 fi
 chmod 600 "$SSH_CONFIG"
 
+echo ""
+echo "Installing agent skills (mattpocock/skills)..."
+"$DOTFILES_DIR/scripts/install-agent-skills.sh"
+
 if [ "$DOTFILES_OS" = "Darwin" ]; then
     echo ""
     echo "Done! All packages stowed."
