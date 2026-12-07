@@ -58,7 +58,7 @@ case "$1" in
             python3 python-is-python3 python3-gi python3-cairo python3-gi-cairo python3-pil \
             gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 gir1.2-pango-1.0 fonts-noto-cjk \
             libnotify-bin grim slurp wf-recorder brightnessctl pulseaudio-utils wireplumber \
-            pipewire-pulse thunderbird quodlibet xdg-utils btop network-manager util-linux psmisc \
+            pipewire-pulse quodlibet xdg-utils btop network-manager util-linux psmisc \
             imagemagick libglib2.0-bin gsettings-desktop-schemas ${browser:+"$browser"}
 
         downloads=$(mktemp -d)
