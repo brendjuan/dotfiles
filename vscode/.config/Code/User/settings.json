@@ -1,5 +1,6 @@
 {
     "workbench.secondarySideBar.defaultVisibility": "hidden",
     "claudeCode.preferredLocation": "panel",
-    "workbench.startupEditor": "none"
+    "workbench.startupEditor": "none",
+    "files.autoSave": "afterDelay"
 }
