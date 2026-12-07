@@ -13,7 +13,7 @@ The terminal and editor packages also install on macOS. See [macOS](#macos).
 
 ## Install
 
-On Linux, install GNU Stow, Bash 4 or later, Git, and the OpenSSH client tools before running `install.sh`. On Debian and Ubuntu, the packages are `stow`, `bash`, `git`, and `openssh-client`. See [Dependencies](#dependencies) for the programs the linked configs use.
+Use Git and Bash to get and run the installer. On Debian and Ubuntu, accept the dependency prompt to install GNU Stow and the other tools. On macOS, have Homebrew on your PATH. If you skip the prompt, install the prerequisites yourself. See [Dependencies](#dependencies) for the programs the linked configs use.
 
 ```bash
 git clone <repo-url> ~/Personal/dotfiles
@@ -23,14 +23,17 @@ vi config.env
 ./install.sh
 ```
 
-`install.sh` does this, in order:
+`install.sh` first offers to install dependencies, including Codex CLI, GitHub Copilot CLI, and Claude Code. The default is to skip this step. On Linux it uses APT and reports packages unavailable in your configured repositories. Install cwcwm, `cwctl`, and the compositor plugins separately. The installed Waybar and rofi builds still need the module and Wayland support described below. Optional shell integrations can be installed individually.
+
+The rest of the installer runs in this order:
 
 1. Seeds the local files that git does not track: on Linux the lock screen and wallpaper images, on macOS `kitty/current-theme.conf` from `dark.conf`.
 2. Asks for personal and work SSH private-key paths. Missing keys are generated only after confirmation.
 3. Saves existing files in a timestamped directory under `backups/`. The backup also records SSH paths created during setup.
 4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links individual files. Changes made through a symlink, such as edits to the shared VS Code settings, reach the repo.
 5. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
-6. Linux only: asks whether to install the legacy Awesome WM package.
+6. Runs the agent-skills setup for the available CLIs.
+7. On Linux, asks whether to set up the legacy Awesome WM config. If you accepted the dependency prompt, this also installs its APT packages.
 
 `./restore.sh` asks you to select a backup and restores saved files to their original paths in your home directory. With GNU Stow installed, it first unlinks the default packages for the current operating system. If you installed the optional Awesome WM overlay, remove it separately.
 
@@ -45,18 +48,7 @@ stow --no-folding -D -t "$HOME" kitty
 
 ### Install on macOS
 
-Run these commands from the dotfiles directory with Homebrew installed. `brew bundle` installs the tools, apps, and VS Code extension listed in the [Brewfile](Brewfile). Run `brew bundle check --verbose` to see which entries are missing.
-The Oh My Zsh step runs only if `~/.oh-my-zsh` is missing. `--keep-zshrc` preserves your existing `.zshrc` so `install.sh` can back it up.
-
-```bash
-brew bundle
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
-fi
-test -f config.env || cp config.env.example config.env
-emacs -nw config.env
-./install.sh
-```
+Follow the install steps above with Homebrew on your PATH. Accepting the dependency prompt runs `brew bundle` with the [Brewfile](Brewfile). The installer adds Oh My Zsh if `~/.oh-my-zsh` is missing and preserves your existing `.zshrc` for the backup step.
 
 `install.sh` detects macOS with `uname` and stows the packages in `MACOS_PACKAGES`.
 The [macOS](#macos) section lists which packages are included and why.

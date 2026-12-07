@@ -13,6 +13,15 @@ sedi() {
     fi
 }
 
+install_dependencies=false
+if [ -t 0 ] &&
+    read -r -p "Install dependencies and the Codex, Copilot, and Claude CLIs (excluding cwcwm)? [y/N] " dependency_answer &&
+    [[ "$dependency_answer" == [yY] || "$dependency_answer" == [yY][eE][sS] ]]; then
+    bash "$DOTFILES_DIR/scripts/install-dependencies.sh" "$DOTFILES_OS"
+    export PATH="$PATH:$HOME/.local/bin"
+    install_dependencies=true
+fi
+
 if ! command -v stow &>/dev/null; then
     echo "GNU Stow is required but not installed."
     if [ "$DOTFILES_OS" = "Darwin" ]; then
@@ -256,8 +265,10 @@ if [ "$DOTFILES_OS" = "Darwin" ]; then
     exit 0
 fi
 
-read -rp "Set up Awesome WM config? [y/N] " awesome_answer
-if [[ "${awesome_answer,,}" == "y" ]]; then
+if read -rp "Set up Awesome WM config? [y/N] " awesome_answer && [[ "${awesome_answer,,}" == "y" ]]; then
+    if $install_dependencies; then
+        bash "$DOTFILES_DIR/scripts/install-dependencies.sh" awesome
+    fi
     AWESOME_DIR="$HOME/.config/awesome"
 
     if [ ! -d "$AWESOME_DIR/.git" ]; then
