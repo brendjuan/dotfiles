@@ -53,7 +53,7 @@ case "$1" in
         fi
         install_apt_packages stow bash zsh git git-lfs openssh-client emacs kitty tmux ncurses-term gh \
             curl ca-certificates unzip fontconfig bash-completion pciutils direnv jq \
-            build-essential cmake make pkgconf ninja-build ripgrep \
+            build-essential cmake make pkgconf ninja-build ripgrep libcurl4-openssl-dev glow \
             mako-notifier swaybg swayidle swaylock copyq playerctl dbus systemd udev \
             polkit-kde-agent-1 x11-xserver-utils waybar rofi papirus-icon-theme procps \
             python3 python-is-python3 python3-gi python3-cairo python3-gi-cairo python3-pil \
@@ -113,6 +113,9 @@ esac
 if ! command -v rustc >/dev/null; then
     echo "Installing Rust..."
     curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
+if [[ "$1" == Linux ]] && ! command -v mdcat >/dev/null; then
+    cargo install --locked mdcat
 fi
 install_cli mise https://mise.run sh
 
