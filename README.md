@@ -157,12 +157,13 @@ Install cwc and `cwctl` with the `cwcle`, `flayout`, and `dwl-ipc` plugins. Use 
 | Launcher, menus, and appearance | Wayland-capable rofi, Kitty, Hack Nerd Font (Mako, Waybar, and rofi), the Papirus icon theme (`Papirus-dark`), and the `Bibata-Modern-Classic` cursor theme. The menus and Waybar actions use `pgrep` and `pkill` (procps). [Rofi Wayland support](https://github.com/davatorium/rofi#wayland-support) |
 | Device and battery notifications | Python 3, `notify-send` (libnotify), and `udevadm` for device events. Battery overlays also use PyGObject with Cairo support, Pycairo, and the GTK 3, GTK Layer Shell, and Pango/PangoCairo typelibs. The edge flash uses Hack Nerd Font with Noto Sans CJK JP as a fallback. On Debian, install `python3-gi-cairo` and `gir1.2-gtklayershell-0.1` with the system Python. [Debian's Python Cairo bindings](https://packages.debian.org/stable/python/python3-gi-cairo) · [Debian's GTK Layer Shell bindings](https://packages.debian.org/stable/introspection/gir1.2-gtklayershell-0.1) |
 | Screenshots and recording | `grim` captures screenshots, `slurp` selects a region, CopyQ receives screenshots, and `wf-recorder` records video. |
-| Media and brightness controls | `brightnessctl`, Playerctl (`playerctl`), `pactl` (PulseAudio client tools), and `wpctl` (WirePlumber). On PipeWire, `pactl` and Waybar's `pulseaudio` module use the `pipewire-pulse` service. |
+| Media and brightness controls | `brightnessctl`, `i2ctransfer` (`i2c-tools`) for DDC/CI external monitor brightness, Playerctl (`playerctl`), `pactl` (PulseAudio client tools), and `wpctl` (WirePlumber). On PipeWire, `pactl` and Waybar's `pulseaudio` module use the `pipewire-pulse` service. |
 | App shortcuts and menus | Firefox, Thunderbird, Quod Libet (`quodlibet`), `xdg-open`, `python` on PATH for the calculator key, `btop` for the Waybar CPU and memory buttons, VS Code (`code`) for the workspace menu, and NetworkManager (`/usr/bin/nmtui`) for the network menu. |
 | High-contrast toggle | `flock` (util-linux), `killall` (psmisc), and `notify-send`. Wallpaper inversion uses ImageMagick (`convert`), the system theme uses GLib's `gsettings` with GNOME Desktop Schemas, and the VS Code integration uses `jq`. |
 
 Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi. `MOD+H` focuses the window to the left.
 `MOD+CTRL+R` reloads the compositor config. `MOD+C` opens a menu of custom commands.
+`MOD` plus either brightness key or `Super+Alt+Up/Down` moves active external monitors to a shared brightness level in five-percentage-point steps. The session needs read and write access to the monitors' I²C devices.
 
 ### High-contrast mode
 
@@ -175,6 +176,7 @@ The VS Code integration requires a settings file that parses as plain JSON. With
 ### Waybar setup
 
 - `custom/mouse` reads battery status from Linux sysfs. The click actions use `mx` to show device details or set DPI. The Linux installer sets up mouse access. If you stow the `mx` package separately, run `mx setup` once.
+- External display brightness appears beside the laptop backlight reading while an external display is connected and reports DDC/CI brightness.
 
 ## mx
 

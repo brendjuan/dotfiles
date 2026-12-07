@@ -4,7 +4,7 @@
     "height": 16,
     "modules-left": ["dwl/tags"],
     "modules-center": ["wlr/taskbar"],
-    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "dwl/window", "backlight", "cpu", "memory", "pulseaudio", "battery", "clock"],
+    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "dwl/window", "backlight", "custom/external-brightness", "cpu", "memory", "pulseaudio", "battery", "clock"],
 
     "tray": {
         "icon-size": 14,
@@ -56,6 +56,15 @@
     "backlight": {
         "format": "󰃠 {percent}%",
         "tooltip": false
+    },
+
+    "custom/external-brightness": {
+        "exec": "~/.config/cwc/scripts/external-brightness.py status",
+        "format": "󰍹 {text}",
+        "return-type": "json",
+        "hide-empty-text": true,
+        "interval": 3,
+        "signal": 10
     },
 
     "cpu": {

@@ -492,6 +492,18 @@ kbd.bind({}, "XF86MonBrightnessDown", function()
     cwc.spawn_with_shell("brightnessctl s 3%-")
 end, { exclusive = true, repeated = true })
 
+local function bind_external_brightness(brightness_key, arrow_key, direction, description)
+    local function adjust()
+        cwc.spawn_with_shell("~/.config/cwc/scripts/external-brightness.py " .. direction)
+    end
+    local options = { description = description, group = "media", exclusive = true }
+    kbd.bind(MODKEY, brightness_key, adjust, options)
+    kbd.bind({ mod.LOGO, mod.ALT }, arrow_key, adjust, options)
+end
+
+bind_external_brightness("XF86MonBrightnessUp", "Up", "up", "increase external monitor brightness")
+bind_external_brightness("XF86MonBrightnessDown", "Down", "down", "decrease external monitor brightness")
+
 local function toggle_mon()
     local scrs = cwc.screen.get();
     for _, s in pairs(scrs) do
