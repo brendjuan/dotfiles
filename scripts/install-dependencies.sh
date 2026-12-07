@@ -81,6 +81,18 @@ case "$1" in
         if command -v code >/dev/null; then
             code --install-extension anthropic.claude-code
         fi
+        if ! command -v acli >/dev/null; then
+            acli_arch=$(dpkg --print-architecture)
+            case "$acli_arch" in
+                amd64|arm64)
+                    curl -fsSL "https://acli.atlassian.com/linux/latest/acli_linux_${acli_arch}.deb" -o "$downloads/acli.deb"
+                    sudo apt-get install "$downloads/acli.deb"
+                    ;;
+                *)
+                    echo "Atlassian CLI is unavailable for Linux architecture $acli_arch." >&2
+                    ;;
+            esac
+        fi
 
         font_dir="$HOME/.local/share/fonts/NerdFonts"
         for font in Hack JetBrainsMono; do
