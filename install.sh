@@ -212,6 +212,14 @@ for pkg in "${PACKAGES[@]}"; do
     fi
 done
 
+if [ "$DOTFILES_OS" = "Linux" ] && [ -x "$HOME/.local/bin/mx" ]; then
+    echo ""
+    echo "Setting up Logitech mouse access..."
+    if ! "$HOME/.local/bin/mx" setup; then
+        echo 'Mouse access setup failed. Run ~/.local/bin/mx setup to retry.' >&2
+    fi
+fi
+
 echo ""
 echo "Restoring Git identity templates..."
 # Generated configs may have skip-worktree set to hide their local values.

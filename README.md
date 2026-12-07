@@ -31,9 +31,10 @@ The rest of the installer runs in this order:
 2. Asks for personal and work SSH private-key paths. Missing keys are generated only after confirmation.
 3. Saves existing files in a timestamped directory under `backups/`. The backup also records SSH paths created during setup.
 4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links individual files. Changes made through a symlink, such as edits to the shared VS Code settings, reach the repo.
-5. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
-6. Runs the agent-skills setup for the available CLIs.
-7. On Linux, asks whether to set up the legacy Awesome WM config. If you accepted the dependency prompt, this also installs its APT packages.
+5. On Linux, runs `mx setup` to grant Logitech mouse access. This step uses sudo. If it fails, the installer continues and you can retry with `~/.local/bin/mx setup`.
+6. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
+7. Runs the agent-skills setup for the available CLIs.
+8. On Linux, asks whether to set up the legacy Awesome WM config. If you accepted the dependency prompt, this also installs its APT packages.
 
 `./restore.sh` asks you to select a backup and restores saved files to their original paths in your home directory. With GNU Stow installed, it first unlinks the default packages for the current operating system. If you installed the optional Awesome WM overlay, remove it separately.
 
@@ -173,7 +174,7 @@ The VS Code integration requires a settings file that parses as plain JSON. With
 
 ### Waybar setup
 
-- `custom/mouse` reads battery status from Linux sysfs. For the click actions that show device details or set DPI, install the `mx` package and run `mx setup` once to grant access to the mouse.
+- `custom/mouse` reads battery status from Linux sysfs. The click actions use `mx` to show device details or set DPI. The Linux installer sets up mouse access. If you stow the `mx` package separately, run `mx setup` once.
 
 ## mx
 

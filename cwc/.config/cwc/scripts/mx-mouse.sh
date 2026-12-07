@@ -31,12 +31,12 @@ if [[ "${1:-}" == "status" ]]; then
     hint='Left click to set dpi, right click for details'
     for supply in "$POWER_SUPPLY_DIR"/hidpp_battery_*; do
         [[ -r "$supply/online" ]] || continue
-        [[ "$(<"$supply/online")" == "1" ]] || continue
+        state=$(tr '[:upper:]' '[:lower:]' 2>/dev/null <"$supply/status") || continue
+        [[ "$(<"$supply/online")" == "1" || "$state" == charging || "$state" == full ]] || continue
         is_pointer "$supply" || continue
 
         model=$(<"$supply/model_name")
         capacity=$(cat "$supply/capacity" 2>/dev/null || true)
-        state=$(tr '[:upper:]' '[:lower:]' <"$supply/status")
 
         class=on
         case "$state" in charging|full) class=charging ;; esac
