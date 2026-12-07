@@ -1,5 +1,6 @@
 local cful = require("cuteful")
 local gears = require("gears")
+local theme = require("desktop_theme")
 local cwc = cwc
 
 local enum = cful.enum
@@ -22,7 +23,7 @@ kbd.bind({ MODKEY }, "Delete", function()
 end, { description = "trigger lua garbage collection", group = "cwc" })
 
 kbd.bind({ MODKEY, mod.SHIFT }, "Delete", function()
-    cwc.spawn_with_shell("swaylock")
+    cwc.spawn_with_shell(theme.lock_command)
 end, { description = "lock screen", group = "cwc" })
 
 kbd.bind({ MODKEY }, "Escape", function()
@@ -410,9 +411,8 @@ end
 bind_release(MODKEY, "r", function()
     cwc.spawn_with_shell(
         'pkill rofi; sleep 0.05 && '
-        .. 'TH=~/.config/cwc/rofi/glitchcore.rasi; '
-        .. '[ -f ~/.cache/high-contrast-mode ] && TH=~/.config/cwc/rofi/highcontrast.rasi; '
-        .. 'rofi -show drun -icon-theme "Papirus-dark" -show-icons -normal-window -steal-focus -theme "$TH"')
+        .. '. "$HOME/.config/cwc/scripts/theme.sh"; load_theme_assets; '
+        .. 'rofi -show drun -icon-theme "Papirus-dark" -show-icons -normal-window -steal-focus -theme "$ROFI_THEME"')
 end, { description = "application launcher", group = "launcher" })
 
 bind_release(MODKEY, "c", function()
@@ -450,14 +450,14 @@ bind_release(MODKEY, "F2", function()
     table.sort(gnames)
     local out = {}
     for _, g in ipairs(gnames) do
-        table.insert(out, string.format("<span color='#ff0050'>── %s ──</span>", pango_escape(g:upper())))
+        table.insert(out, string.format("<b>%s</b>", pango_escape(g:upper())))
         local items = groups[g]
         local maxw = 0
         for _, it in ipairs(items) do if #it.key > maxw then maxw = #it.key end end
         table.sort(items, function(a, b) return a.key < b.key end)
         for _, it in ipairs(items) do
             local pad = string.rep(" ", maxw - #it.key + 2)
-            table.insert(out, string.format("<span color='#00ffb4'>%s</span>%s<span color='#ff9933'>%s</span>",
+            table.insert(out, string.format("<b>%s</b>%s%s",
                 pango_escape(it.key), pad, pango_escape(it.desc)))
         end
     end

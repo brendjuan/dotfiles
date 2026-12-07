@@ -44,7 +44,7 @@ echo ""
 if command -v stow &>/dev/null; then
     for pkg in "${PACKAGES[@]}"; do
         if [ -d "$DOTFILES_DIR/$pkg" ]; then
-            stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding -D "$pkg" 2>/dev/null || true
+            stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding --ignore='(^|/)current-theme[.]conf$' -D "$pkg" 2>/dev/null || true
         fi
     done
 fi
@@ -67,6 +67,17 @@ while IFS= read -r -d '' backed_file; do
     echo "  restored: ~/$rel_path"
     restored=1
 done < <(find "$BACKUP_DIR" \( -type f -o -type l \) -print0)
+
+for rel_path in .config/dotfiles/desktop-theme .config/kitty/current-theme.conf; do
+    created_file="$RESTORE_METADATA/created-theme-files/$rel_path"
+    target="$HOME/$rel_path"
+    if [ -f "$created_file" ] && [ -f "$target" ] && [ ! -L "$target" ] &&
+        cmp -s "$created_file" "$target"; then
+        rm "$target"
+        echo "  removed: ~/$rel_path"
+        restored=1
+    fi
+done
 
 SSH_CONFIG="$HOME/.ssh/config"
 if [ -f "$RESTORE_METADATA/created-ssh-config" ] &&

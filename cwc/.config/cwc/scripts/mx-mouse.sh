@@ -92,11 +92,8 @@ if [[ "${1:-}" == "pick" ]]; then
     fi
     current=${current%% *}
 
-    if [ -f "$HOME/.cache/high-contrast-mode" ]; then
-        THEME="$HOME/.config/cwc/rofi/highcontrast.rasi"
-    else
-        THEME="$HOME/.config/cwc/rofi/glitchcore.rasi"
-    fi
+    source "$HOME/.config/cwc/scripts/theme.sh"
+    load_theme_assets
 
     menu=$(printf '%s\n' "${PRESETS[@]}" "$current" | sort -n | uniq |
         sed "s/^${current}\$/${current}  ← current/")
@@ -104,7 +101,7 @@ if [[ "${1:-}" == "pick" ]]; then
     pkill rofi 2>/dev/null
     sleep 0.05
     choice=$(rofi -dmenu -i -p "dpi" \
-        -theme "$THEME" -normal-window -steal-focus \
+        -theme "$ROFI_THEME" -normal-window -steal-focus \
         -theme-str 'window { width: 260px; } listview { lines: 12; }' \
         <<<"$menu") || exit 0
     choice=${choice%% *}

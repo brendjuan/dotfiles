@@ -1,4 +1,5 @@
 local cwc = cwc
+local theme = require("desktop_theme")
 
 local plugins_folder = cwc.is_nested() and "./build/plugins" or cwc.get_datadir() .. "/plugins"
 cwc.plugin.load(plugins_folder .. "/cwcle.so")
@@ -6,21 +7,31 @@ cwc.plugin.load(plugins_folder .. "/flayout.so")
 cwc.plugin.load(plugins_folder .. "/dwl-ipc.so")
 
 cwc.spawn_with_shell([[
+. "$HOME/.config/cwc/scripts/theme.sh"
+load_theme_assets
 if [ -f ~/.cache/high-contrast-mode ] && [ -f ~/.config/cwc/wallpaper-inverted.png ]; then
     swaybg --output '*' --image ~/.config/cwc/wallpaper-inverted.png --mode fill --color '#ffffff'
 else
-    swaybg --output '*' --image ~/.config/cwc/wallpaper.png --mode fill --color '#020008'
+    swaybg --output '*' --image ~/.config/cwc/wallpaper.png --mode fill --color "$WALLPAPER_COLOR"
 fi]])
 cwc.spawn_with_shell([[
-if [ -f ~/.cache/high-contrast-mode ]; then
-    cp ~/.config/kitty/highcontrast.conf ~/.config/kitty/current-theme.conf
-else
-    cp ~/.config/kitty/dark.conf ~/.config/kitty/current-theme.conf
-fi]])
-cwc.spawn_with_shell("[ -f ~/.config/cwc/waybar/style-active.css ] || cp ~/.config/cwc/waybar/style.css ~/.config/cwc/waybar/style-active.css")
-cwc.spawn_with_shell("waybar -c ~/.config/cwc/waybar/config.jsonc -s ~/.config/cwc/waybar/style-active.css")
+. "$HOME/.config/cwc/scripts/theme.sh"
+load_theme_assets
+cp "$KITTY_THEME" "$HOME/.config/kitty/current-theme.conf"
+]])
+cwc.spawn_with_shell([[
+. "$HOME/.config/cwc/scripts/theme.sh"
+load_theme_assets
+dir="$HOME/.config/cwc/waybar"
+cp "$WAYBAR_STYLE" "$dir/style-active.css" &&
+    exec waybar -c "$dir/config.jsonc" -s "$dir/style-active.css"
+]])
 cwc.spawn_with_shell("playerctld daemon")
-cwc.spawn_with_shell("mako")
+cwc.spawn_with_shell([[
+. "$HOME/.config/cwc/scripts/theme.sh"
+load_theme_assets
+exec mako -c "$MAKO_CONFIG"
+]])
 cwc.spawn_with_shell("[ -f ~/.cache/high-contrast-mode ] && (sleep 0.5; makoctl mode -s highcontrast) || true")
 
 cwc.spawn_with_shell("~/.config/cwc/scripts/device-notify.py")
@@ -34,7 +45,7 @@ cwc.setenv("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 cwc.spawn_with_shell(
     "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 
-cwc.spawn_with_shell('swayidle -w before-sleep "swaylock -f"')
+cwc.spawn_with_shell("swayidle -w before-sleep '" .. theme.lock_command .. " -f'")
 
 cwc.spawn_with_shell("/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1")
 

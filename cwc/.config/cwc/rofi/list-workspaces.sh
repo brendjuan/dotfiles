@@ -12,9 +12,9 @@ WS_DIR="$1"
 while IFS= read -r name; do
     branch=$(git -C "$WS_DIR/$name" branch --show-current 2>/dev/null)
     if [[ -n "$branch" ]]; then
-        printf '<b>%s</b> - <i><span foreground="#00ffb4">%s</span></i>\n' "$name" "$branch"
+        printf '<b>%s</b> - <i>%s</i>\n' "$name" "$branch"
     elif git -C "$WS_DIR/$name" rev-parse --git-dir >/dev/null 2>&1; then
-        printf '<b>%s</b> - <i><span foreground="#ff5500">(detached)</span></i>\n' "$name"
+        printf '<b>%s</b> - <i>(detached)</i>\n' "$name"
     else
         printf '<b>%s</b>\n' "$name"
     fi

@@ -1,4 +1,5 @@
 local cwc = cwc
+local theme = require("desktop_theme")
 
 local M = {}
 
@@ -6,15 +7,6 @@ local BAT = "/sys/class/power_supply/BAT0"
 local POLL_SECONDS = 30
 local WARN_PCT = 10
 local CRIT_PCT = 5
-
-local HOME = os.getenv("HOME")
-local SCANLINES_SCRIPT = HOME .. "/.config/cwc/scripts/scanlines.py"
-local SCANLINES_MATCH = "scanlines.py"
-local FLASH_SCRIPT = HOME .. "/.config/cwc/scripts/battery-edge-flash.py"
-local FLASH_MATCH = "battery-edge-flash.py"
-
-local SCAN_WARN = "--alpha 0.22 --step 3"
-local SCAN_CRIT = "--alpha 0.55 --step 2 --scroll 42 --hum-bar --glitch-roll"
 
 local last_state = "ok"
 
@@ -43,73 +35,41 @@ local function notify(summary, body, urgency, timeout_ms)
     cwc.spawn_with_shell(cmd)
 end
 
-local function respawn(match, script, args)
-    if args then
-        cwc.spawn_with_shell(string.format(
-            "trap '' TERM; pkill -f %s; trap - TERM; %s %s >/dev/null 2>&1 &",
-            shq(match), shq(script), args))
-    else
-        cwc.spawn_with_shell(string.format("pkill -f %s", shq(match)))
+local function update_overlays(state)
+    local command = [[pkill -f '^([^ ]*/)?python3 .*/[.]config/cwc/scripts/(scanlines|battery-edge-flash)[.]py( |$)' || true; ]]
+    if state == "warn" then
+        command = command .. [[exec "$HOME/.config/cwc/scripts/scanlines.py" --alpha 0.22 --step 3]]
+    elseif state == "crit" then
+        command = command
+            .. [["$HOME/.config/cwc/scripts/scanlines.py" --alpha 0.55 --step 2 --scroll 42 --hum-bar --glitch-roll & ]]
+            .. [[exec "$HOME/.config/cwc/scripts/battery-edge-flash.py"]]
     end
-end
-
-local function set_scanlines(tier)
-    if tier == "warn" then
-        respawn(SCANLINES_MATCH, SCANLINES_SCRIPT, SCAN_WARN)
-    elseif tier == "crit" then
-        respawn(SCANLINES_MATCH, SCANLINES_SCRIPT, SCAN_CRIT)
-    else
-        respawn(SCANLINES_MATCH, nil, nil)
-    end
-end
-
-local function set_flash(on)
-    if on then
-        respawn(FLASH_MATCH, FLASH_SCRIPT, "")
-    else
-        respawn(FLASH_MATCH, nil, nil)
-    end
+    cwc.spawn_with_shell(command)
 end
 
 local function poll()
     local pct, status = read_battery()
     if not pct then return end
 
-    local discharging = status == "Discharging"
-
-    if not discharging then
-        if last_state ~= "charging" and last_state ~= "ok" then
-            set_scanlines("off")
-            set_flash(false)
+    local state = "ok"
+    if status == "Discharging" then
+        if pct <= CRIT_PCT then
+            state = "crit"
+        elseif pct <= WARN_PCT then
+            state = "warn"
         end
-        last_state = "charging"
-        return
     end
 
-    if pct <= CRIT_PCT then
-        if last_state ~= "crit" then
-            set_scanlines("crit")
-            set_flash(true)
-            notify("CRITICAL //: " .. pct .. "%",
-                "wallpaper bleeding — plug in NOW or eat the shutdown",
-                "critical", 0)
-            last_state = "crit"
-        end
-    elseif pct <= WARN_PCT then
-        if last_state ~= "warn" then
-            set_scanlines("warn")
-            set_flash(false)
-            notify("LOW BATTERY //: " .. pct .. "%",
-                "the void is hungry. plug in before i go dark.",
-                "critical", 15000)
-            last_state = "warn"
-        end
-    else
-        if last_state == "warn" or last_state == "crit" then
-            set_scanlines("off")
-            set_flash(false)
-        end
-        last_state = "ok"
+    if state == last_state then return end
+    last_state = state
+    if theme.glitchcore then
+        update_overlays(state)
+    end
+
+    if state == "crit" then
+        notify("Critical battery · " .. pct .. "%", "Plug in now to avoid shutdown.", "critical", 0)
+    elseif state == "warn" then
+        notify("Low battery · " .. pct .. "%", "Connect to power soon.", "critical", 15000)
     end
 end
 

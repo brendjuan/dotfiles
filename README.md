@@ -27,10 +27,10 @@ vi config.env
 
 The rest of the installer runs in this order:
 
-1. Seeds the local files that git does not track: on Linux the lock screen and wallpaper images, on macOS `kitty/current-theme.conf` from `dark.conf`.
+1. Asks which desktop theme to use and seeds the local lock screen and wallpaper images on Linux.
 2. Asks for personal and work SSH private-key paths. Missing keys are generated only after confirmation.
 3. Saves existing files in a timestamped directory under `backups/`. The backup also records SSH paths created during setup.
-4. Links each package listed in `packages.sh` into `$HOME`. The list depends on the operating system. Stow creates real directories and links individual files. Changes made through a symlink, such as edits to the shared VS Code settings, reach the repo.
+4. Links each package listed in `packages.sh` into `$HOME`, saves the desktop theme, and prepares Kitty's active colors. The package list depends on the operating system. Stow creates real directories and links individual files. Changes made through a symlink, such as edits to the shared VS Code settings, reach the repo.
 5. On Linux, runs `mx setup` to grant Logitech mouse access. This step uses sudo. If it fails, the installer continues and you can retry with `~/.local/bin/mx setup`.
 6. Fills the `{{PLACEHOLDER}}` values in the git config from `config.env`, links the selected SSH keys, and enables the SSH config snippets.
 7. Runs the agent-skills setup for the available CLIs.
@@ -78,6 +78,13 @@ The [macOS](#macos) section lists which packages are included and why.
 | `WORK_GIT_NAME`, `WORK_GIT_EMAIL` | `~/.gitconfig` | Default git identity |
 | `PERSONAL_GIT_NAME`, `PERSONAL_GIT_EMAIL` | `~/.gitconfig-personal` | Git identity for repositories under `~/Personal/` |
 | `PERSONAL_SSH_KEY`, `WORK_SSH_KEY` | `install.sh` | Optional existing private-key paths; skip the key-path prompts. Accept absolute paths, `~/` paths, or paths relative to the directory where you run the installer. |
+| `DOTFILES_THEME` | `install.sh` | Set to `soft` or `glitchcore` to skip the theme prompt. |
+
+### Desktop themes
+
+Choose **Soft** for charcoal and muted teal or **Glitchcore** for the original neon palette, rainbow window borders, and low-battery screen effects. Press Enter to keep the saved choice. A first install defaults to Soft, including unattended installs.
+
+Run `./install.sh` again to change your choice, then start a new cwc session and reopen Kitty. The installer saves the choice in `~/.config/dotfiles/desktop-theme`. On macOS the choice applies to Kitty.
 
 ### SSH keys
 
@@ -106,7 +113,7 @@ If `~/.ssh/config` is a symlink, the installer makes a local copy for the manage
 | `shell` | Shared interactive settings in `~/.config/shell/common.sh` |
 | `git` | Git config with git-lfs and a second identity for `~/Personal/` |
 | `ssh` | GitHub SSH hosts for the selected personal and work keys |
-| `kitty` | Terminal. `current-theme.conf` is a local file. On Linux the high-contrast toggle writes it, on macOS `install.sh` seeds it from `dark.conf`. |
+| `kitty` | Terminal. `current-theme.conf` holds the active colors. The installer writes it on both platforms, and cwc updates it on session startup and high-contrast toggles. |
 | `tmux` | Terminal features for tmux inside kitty |
 | `mako` | Notification daemon |
 | `swaylock` | Screen locker. `scripts/gen_lockscreen.py` draws the background image. |
@@ -155,7 +162,7 @@ Install cwc and `cwctl` with the `cwcle`, `flayout`, and `dwl-ipc` plugins. Use 
 | Session startup | Mako (`mako` and `makoctl`), swaybg, swayidle, swaylock, CopyQ, Playerctl (`playerctld`), and `dbus-update-activation-environment` in a D-Bus session with a systemd user environment. |
 | Authentication and X11 compatibility | KDE's Polkit agent (`polkit-kde-agent-1` on Debian and Ubuntu). `oneshot.lua` points to `/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1`, so edit that path if your distro installs it elsewhere. For the X11 startup hook, the config calls `xhost` on Xwayland display `:1`. |
 | Launcher, menus, and appearance | Wayland-capable rofi, Kitty, Hack Nerd Font (Mako, Waybar, and rofi), the Papirus icon theme (`Papirus-dark`), and the `Bibata-Modern-Classic` cursor theme. The menus and Waybar actions use `pgrep` and `pkill` (procps). [Rofi Wayland support](https://github.com/davatorium/rofi#wayland-support) |
-| Device and battery notifications | Python 3, `notify-send` (libnotify), and `udevadm` for device events. Battery overlays also use PyGObject with Cairo support, Pycairo, and the GTK 3, GTK Layer Shell, and Pango/PangoCairo typelibs. The edge flash uses Hack Nerd Font with Noto Sans CJK JP as a fallback. On Debian, install `python3-gi-cairo` and `gir1.2-gtklayershell-0.1` with the system Python. [Debian's Python Cairo bindings](https://packages.debian.org/stable/python/python3-gi-cairo) · [Debian's GTK Layer Shell bindings](https://packages.debian.org/stable/introspection/gir1.2-gtklayershell-0.1) |
+| Device and battery notifications | Python 3, `notify-send` (libnotify), and `udevadm` for device events. The optional battery overlay scripts use PyGObject with Cairo support, Pycairo, GTK 3, GTK Layer Shell, and Pango/PangoCairo. The edge flash uses Hack Nerd Font with Noto Sans CJK JP as a fallback. [Debian's Python Cairo bindings](https://packages.debian.org/stable/python/python3-gi-cairo) · [Debian's GTK Layer Shell bindings](https://packages.debian.org/stable/introspection/gir1.2-gtklayershell-0.1) |
 | Screenshots and recording | `grim` captures screenshots, `slurp` selects a region, CopyQ receives screenshots, and `wf-recorder` records video. |
 | Media and brightness controls | `brightnessctl`, `i2ctransfer` (`i2c-tools`) for DDC/CI external monitor brightness, Playerctl (`playerctl`), `pactl` (PulseAudio client tools), and `wpctl` (WirePlumber). On PipeWire, `pactl` and Waybar's `pulseaudio` module use the `pipewire-pulse` service. |
 | App shortcuts and menus | Firefox, Thunderbird, Quod Libet (`quodlibet`), `xdg-open`, `python` on PATH for the calculator key, `btop` for the Waybar CPU and memory buttons, VS Code (`code`) for the workspace menu, and NetworkManager (`/usr/bin/nmtui`) for the network menu. |
@@ -170,6 +177,7 @@ Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi.
 `MOD+F6`, the waybar button, and the `MOD+C` menu all run `scripts/high-contrast.sh`.
 The mode is on while `~/.cache/high-contrast-mode` exists.
 The script switches kitty, Mako, Waybar, rofi, VS Code, btop, the wallpaper, and the system color scheme.
+Turning it off restores your selected desktop theme.
 The toggle uses `cwctl` to reload cwc and `gsettings` to set `org.gnome.desktop.interface color-scheme`.
 The VS Code integration requires a settings file that parses as plain JSON. With the Stow link in place, it edits the tracked VS Code settings.
 

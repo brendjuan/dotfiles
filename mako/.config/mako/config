@@ -1,9 +1,9 @@
 font=Hack Nerd Font 11
-background-color=#020008eb
-text-color=#00ffb4
-border-color=#00ffb4
-border-size=2
-border-radius=0
+background-color=#20272cf5
+text-color=#d6ddd9
+border-color=#414e54
+border-size=1
+border-radius=8
 padding=12
 margin=8
 width=320
@@ -17,15 +17,17 @@ anchor=top-right
 invisible=1
 
 [urgency=critical]
-background-color=#020008f2
-text-color=#ff0050
-border-color=#ff0050
+background-color=#20272cf5
+text-color=#edf2ef
+border-color=#df949b
 default-timeout=0
 
 [mode=highcontrast]
 background-color=#ffffff
 text-color=#000000
 border-color=#000000
+border-size=2
+border-radius=0
 
 [mode=highcontrast urgency=critical]
 background-color=#ffffff

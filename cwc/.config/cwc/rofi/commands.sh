@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 
-if [ -f "$HOME/.cache/high-contrast-mode" ]; then
-    THEME="$HOME/.config/cwc/rofi/highcontrast.rasi"
-else
-    THEME="$HOME/.config/cwc/rofi/glitchcore.rasi"
-fi
-ROFI_OPTS=(-theme "$THEME" -normal-window -steal-focus -i)
+source "$HOME/.config/cwc/scripts/theme.sh"
+load_theme_assets
+ROFI_OPTS=(-theme "$ROFI_THEME" -normal-window -steal-focus -i)
 
 declare -A commands=(
     ["󰤥 Network (nmtui)"]="kitty --class float-term -e $HOME/.config/cwc/scripts/nmtui-themed.sh"

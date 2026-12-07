@@ -38,14 +38,35 @@ if [ ! -f "$CONFIG_FILE" ]; then
     exit 1
 fi
 source "$CONFIG_FILE"
+source "$DOTFILES_DIR/cwc/.config/cwc/scripts/theme.sh"
 
+saved_theme=$(read_desktop_theme)
+desktop_theme="${DOTFILES_THEME:-}"
+if [ -n "$desktop_theme" ]; then
+    case "$desktop_theme" in
+        soft|glitchcore) ;;
+        *)
+            echo "Set DOTFILES_THEME to soft or glitchcore." >&2
+            exit 1
+            ;;
+    esac
+elif [ -t 0 ]; then
+    while read -r -p "Desktop theme [1) soft, 2) glitchcore] ($saved_theme): " theme_answer; do
+        case "$theme_answer" in
+            '') desktop_theme="$saved_theme"; break ;;
+            1|soft) desktop_theme=soft; break ;;
+            2|glitchcore) desktop_theme=glitchcore; break ;;
+            *) echo "Choose 1 (soft) or 2 (glitchcore)." >&2 ;;
+        esac
+    done
+fi
+desktop_theme="${desktop_theme:-$saved_theme}"
+load_theme_assets "$desktop_theme"
 if [ "$DOTFILES_OS" = "Darwin" ]; then
-    KITTY_THEME="$DOTFILES_DIR/kitty/.config/kitty/current-theme.conf"
-    if [ ! -f "$KITTY_THEME" ]; then
-        echo "No current-theme.conf found, seeding from dark.conf..."
-        cp "$DOTFILES_DIR/kitty/.config/kitty/dark.conf" "$KITTY_THEME"
-    fi
-else
+    KITTY_THEME="$KITTY_DARK_THEME"
+fi
+
+if [ "$DOTFILES_OS" != "Darwin" ]; then
     LOCKSCREEN="$DOTFILES_DIR/swaylock/.config/swaylock/img/lockscreen.png"
     if [ ! -f "$LOCKSCREEN" ]; then
         echo "No lockscreen.png found, linking example..."
@@ -177,6 +198,7 @@ done
 for pkg in "${PACKAGES[@]}"; do
     if [ -d "$DOTFILES_DIR/$pkg" ]; then
         while IFS= read -r rel_path; do
+            [ "$rel_path" != ".config/kitty/current-theme.conf" ] || continue
             target="$HOME/$rel_path"
             if [ -L "$target" ] && [ ! -e "$target" ]; then
                 echo "  removed broken symlink: ~/$rel_path -> $(readlink "$target")"
@@ -206,11 +228,36 @@ echo "Stowing dotfiles from $DOTFILES_DIR"
 for pkg in "${PACKAGES[@]}"; do
     if [ -d "$DOTFILES_DIR/$pkg" ]; then
         echo "  -> $pkg"
-        stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding "$pkg"
+        stow -d "$DOTFILES_DIR" -t "$HOME" --no-folding --ignore='(^|/)current-theme[.]conf$' "$pkg"
     else
         echo "  !! $pkg not found, skipping"
     fi
 done
+
+install_theme_file() {
+    local rel_path="$1" target="$HOME/$1" temp
+    if [ -d "$target" ]; then
+        echo "Cannot use $target as a theme file." >&2
+        return 1
+    fi
+
+    mkdir -p "$(dirname "$target")"
+    temp=$(mktemp "$target.XXXXXX")
+    cat > "$temp"
+
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        mkdir -p "$BACKUP_DIR/$(dirname "$rel_path")"
+        cp -pP "$target" "$BACKUP_DIR/$rel_path"
+    else
+        mkdir -p "$RESTORE_METADATA/created-theme-files/$(dirname "$rel_path")"
+        cp -p "$temp" "$RESTORE_METADATA/created-theme-files/$rel_path"
+    fi
+    mv -f "$temp" "$target"
+}
+
+install_theme_file ".config/kitty/current-theme.conf" < "$KITTY_THEME"
+install_theme_file "${DESKTOP_THEME_FILE#"$HOME"/}" <<< "$desktop_theme"
+echo "Selected desktop theme: $desktop_theme"
 
 if [ "$DOTFILES_OS" = "Linux" ] && [ -x "$HOME/.local/bin/mx" ]; then
     echo ""

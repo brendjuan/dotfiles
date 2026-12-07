@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-STATE_FILE="$HOME/.cache/high-contrast-mode"
+source "$HOME/.config/cwc/scripts/theme.sh"
+
+STATE_FILE="$HIGH_CONTRAST_FILE"
 LOCK_FILE="$HOME/.cache/high-contrast-mode.lock"
 LOG_FILE="$HOME/.cache/high-contrast-mode.log"
 VSCODE_STASH="$HOME/.cache/high-contrast-vscode-theme"
@@ -139,22 +141,23 @@ disable_high_contrast() {
 
     rm -f "$VSCODE_STASH" "$BTOP_STASH" "$STATE_FILE"
 
-    cp "$CWC_DIR/waybar/style.css" "$CWC_DIR/waybar/style-active.css"
+    cp "$WAYBAR_DARK_STYLE" "$CWC_DIR/waybar/style-active.css"
     killall -SIGUSR2 waybar 2>/dev/null
 
-    apply_kitty_colors "$KITTY_DIR/dark.conf" "$KITTY_OPACITY_DEFAULT"
+    apply_kitty_colors "$KITTY_DARK_THEME" "$KITTY_OPACITY_DEFAULT"
 
     makoctl mode -r highcontrast >>"$LOG_FILE" 2>&1 || log "makoctl mode -r failed"
 
     set_color_scheme prefer-dark
 
-    set_wallpaper "$WALLPAPER" '#020008'
+    set_wallpaper "$WALLPAPER" "$WALLPAPER_COLOR"
 
-    notify-send "High Contrast" "OFF — glitchcore restored" -u low
+    notify-send "High Contrast" "Dark theme restored." -u low
 }
 
 exec 9>"$LOCK_FILE"
 flock -n 9 || { log "another instance holds the lock; skipping"; exit 0; }
+load_theme_assets
 
 if [ -f "$LOG_FILE" ] && [ "$(wc -l <"$LOG_FILE" 2>/dev/null || echo 0)" -gt 500 ]; then
     tail -n 200 "$LOG_FILE" >"$LOG_FILE.tmp" 2>/dev/null && mv -f "$LOG_FILE.tmp" "$LOG_FILE"

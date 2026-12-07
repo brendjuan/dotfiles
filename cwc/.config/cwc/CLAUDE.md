@@ -14,7 +14,7 @@ The API is modeled on AwesomeWM: a global `cwc` object plus the `cuteful` and `g
 - `keybind.lua` defines keyboard bindings through `cwc.kbd.bind()`. `MODKEY` is `mod.LOGO`, or `mod.ALT` in a nested session. `MOD+F2` opens the cheatsheet. `MOD+W` enters a submap for moving and resizing floating windows.
 - `mousebind.lua`: pointer bindings, swipe gestures, and a keyboard-as-mouse submap (`MOD+Z`).
 - `oneshot.lua`: startup-only work: plugins, autostart programs, environment variables.
-- `battery.lua`: low-battery warnings. Starts the overlay scripts in `scripts/`.
+- `battery.lua`: low-battery notifications and Glitchcore overlays.
 - `rofi/`: rofi themes and the scripts behind the `MOD+C` command menu.
 - `scripts/`: waybar module scripts and the high-contrast toggle.
 - `waybar/`: waybar config and styles. `style-active.css` is a local copy that the toggle rewrites.
@@ -25,22 +25,17 @@ The API is modeled on AwesomeWM: a global `cwc` object plus the `cuteful` and `g
 - Enums come from `cuteful.enum`.
 - Client rules use `crules.add_client_rule` with `where`, `set`, and `run`.
 - `kbd.create_bindmap()` creates a modal key layer.
-- High-contrast mode is on when `~/.cache/high-contrast-mode` exists. Every script reads that file. None keeps its own state.
+- Theme selection lives in `~/.config/dotfiles/desktop-theme`. Use `desktop_theme.lua` from Lua and `scripts/theme.sh` from shell scripts.
+- High contrast is active while `~/.cache/high-contrast-mode` exists. Its toggle restores the selected theme when it turns off.
 
 ## Style
 
 - No code comments.
-- User-facing text (notifications, tooltips, terminal banners) keeps the glitchcore tone: irreverent and a little chaotic.
-- Palette, shared by rofi, waybar, swaylock, and kitty:
-  - Background `rgba(2, 0, 8, 0.92)`
-  - Primary `#00ffb4`
-  - Urgent `#ff0050`
-  - Dim `rgba(0, 255, 180, 0.22)`
-  - Warning `#ff5500`
-  - Font: Hack Nerd Font
-  - Tag labels: katakana (ア イ ウ エ オ カ キ ク ケ)
+- Write short, plain-language notifications. Include the action when one is needed.
+- Match the selected palette in `waybar/style.css` or `waybar/style-glitchcore.css`.
+- Keep Hack Nerd Font and the katakana workspace labels.
 
 ## Applying changes
 
 `MOD+CTRL+R` reloads the compositor config.
-Waybar is started once from `oneshot.lua`. Restart it by hand after changing its config.
+Waybar gets its active stylesheet at startup. For a running session, copy the current mode's stylesheet to `waybar/style-active.css` and send Waybar `SIGUSR2`.

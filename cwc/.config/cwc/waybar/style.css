@@ -1,3 +1,16 @@
+@define-color background #171c20;
+@define-color foreground #d6ddd9;
+@define-color muted #9baab0;
+@define-color empty-tag #839197;
+@define-color occupied-tag #a0cbbb;
+@define-color focused-tag #edf2ef;
+@define-color outline #414e54;
+@define-color surface #273238;
+@define-color selected #304741;
+@define-color accent #91b9aa;
+@define-color warning #d8b580;
+@define-color urgent #df949b;
+
 * {
     font-family: "Hack Nerd Font", monospace;
     font-size: 10px;
@@ -5,147 +18,105 @@
 }
 
 window#waybar {
-    background-color: rgba(2, 0, 8, 0.92);
-    color: #00ffb4;
+    background-color: alpha(@background, 0.96);
+    color: @foreground;
+}
+
+#tags button,
+#taskbar button {
+    margin: 0;
+    border: none;
+    border-radius: 4px;
+    box-shadow: none;
+    text-shadow: none;
+    background: transparent;
 }
 
 #tags button {
     padding: 0 5px;
-    margin: 0;
-    border: none;
-    border-radius: 0;
-    color: rgba(0, 255, 180, 0.22);
-    background: transparent;
+    color: @empty-tag;
     font-size: 12px;
-    font-weight: bold;
 }
 
 #tags button.occupied {
-    color: rgba(0, 255, 180, 0.60);
+    color: @occupied-tag;
+}
+
+#tags button:hover,
+#taskbar button:hover {
+    background-color: @surface;
 }
 
 #tags button.focused {
-    color: #00ffb4;
-    background-color: rgba(0, 255, 180, 0.08);
-    border-bottom: 2px solid #ff0050;
+    color: @focused-tag;
+    background-color: @selected;
+}
+
+#taskbar button.active {
+    color: @accent;
+    background-color: @selected;
 }
 
 #tags button.urgent {
-    color: #ff0050;
-    background-color: rgba(255, 0, 80, 0.1);
-}
-
-#tags button:hover {
-    color: #00ffd0;
-    background-color: rgba(0, 255, 200, 0.06);
-}
-
-#custom-mouse {
-    padding: 0 8px;
-    margin-left: 6px;
-    font-size: 12px;
-    color: #00ffb4;
-}
-
-#custom-mouse.off {
-    color: rgba(0, 255, 180, 0.28);
-}
-
-#custom-mouse.charging {
-    color: #00ffb4;
-    font-weight: bold;
-}
-
-#custom-mouse.warning {
-    color: #ff5500;
-}
-
-#custom-mouse.critical {
-    color: #ff0050;
-}
-
-#custom-highcontrast {
-    padding: 0 8px;
-    color: #00ffb4;
-}
-
-#custom-recording {
-    padding: 0 8px;
-    color: #ff0050;
-    font-weight: bold;
+    color: @urgent;
+    background-color: alpha(@urgent, 0.12);
 }
 
 #taskbar button {
     padding: 0 3px;
-    margin: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
 }
 
-#taskbar button:hover {
-    background-color: rgba(0, 255, 180, 0.10);
+#custom-mouse,
+#custom-highcontrast,
+#custom-recording,
+#window {
+    padding: 0 8px;
 }
 
-#taskbar button.active {
-    background-color: rgba(0, 255, 180, 0.08);
-    border-bottom: 2px solid #ff0050;
+#custom-mouse {
+    margin-left: 6px;
+    font-size: 12px;
+}
+
+#custom-mouse.off,
+#pulseaudio.muted,
+#window {
+    color: @muted;
+}
+
+#custom-mouse.charging {
+    color: @accent;
+}
+
+#custom-mouse.warning,
+#battery.warning {
+    color: @warning;
+}
+
+#custom-mouse.critical,
+#battery.critical,
+#custom-recording {
+    color: @urgent;
+}
+
+#custom-recording {
+    font-weight: bold;
 }
 
 #window {
-    padding: 0 8px;
-    color: #ff0050;
     font-size: 11px;
 }
 
-#backlight {
+#backlight,
+#cpu,
+#memory,
+#pulseaudio,
+#battery,
+#clock {
     padding: 0 8px;
-    color: #00ffb4;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
+    border-left: 1px solid alpha(@outline, 0.7);
 }
 
 #custom-external-brightness {
     padding: 0 8px 0 0;
-}
-
-#cpu {
-    padding: 0 8px;
-    color: #00ffb4;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
-}
-
-#memory {
-    padding: 0 8px;
-    color: #00ffb4;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
-}
-
-#pulseaudio {
-    padding: 0 8px;
-    color: #00ffb4;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
-}
-
-#pulseaudio.muted {
-    color: rgba(0, 255, 180, 0.22);
-}
-
-#battery {
-    padding: 0 8px;
-    color: #00ffb4;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
-}
-
-#battery.warning {
-    color: #ff5500;
-}
-
-#battery.critical {
-    color: #ff0050;
-}
-
-#clock {
-    padding: 0 8px;
-    color: #ff0050;
-    border-left: 1px solid rgba(0, 255, 180, 0.20);
 }

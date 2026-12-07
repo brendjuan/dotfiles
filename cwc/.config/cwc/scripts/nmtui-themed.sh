@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+source "$HOME/.config/cwc/scripts/theme.sh"
+
 if [ -f "$HOME/.cache/high-contrast-mode" ]; then
     NEWT_COLORS='
         root=black,default
@@ -26,7 +28,7 @@ if [ -f "$HOME/.cache/high-contrast-mode" ]; then
         emptyscale=,lightgray
         fullscale=,black
     '
-else
+elif [ "$(read_desktop_theme)" = glitchcore ]; then
     NEWT_COLORS='
         root=green,default
         roottext=green,default
@@ -47,6 +49,32 @@ else
         sellistbox=black,green
         actsellistbox=black,cyan
         textbox=green,default
+        acttextbox=black,cyan
+        helpline=cyan,default
+        emptyscale=,gray
+        fullscale=,cyan
+    '
+else
+    NEWT_COLORS='
+        root=white,default
+        roottext=white,default
+        window=white,default
+        border=gray,default
+        shadow=,black
+        title=cyan,default
+        label=white,default
+        checkbox=white,default
+        actcheckbox=black,cyan
+        entry=black,gray
+        disentry=gray,default
+        button=white,default
+        actbutton=black,green
+        compactbutton=white,default
+        listbox=white,default
+        actlistbox=black,cyan
+        sellistbox=black,green
+        actsellistbox=black,cyan
+        textbox=white,default
         acttextbox=black,cyan
         helpline=cyan,default
         emptyscale=,gray
