@@ -14,7 +14,7 @@ VSCODE_SETTINGS="$HOME/.config/Code/User/settings.json"
 WALLPAPER="$CWC_DIR/wallpaper.png"
 WALLPAPER_INVERTED="$CWC_DIR/wallpaper-inverted.png"
 
-KITTY_OPACITY_DEFAULT="0.75"
+KITTY_OPACITY_DEFAULT="0.95"
 KITTY_OPACITY_HIGHCONTRAST="1.0"
 
 log() { printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*" >>"$LOG_FILE"; }
