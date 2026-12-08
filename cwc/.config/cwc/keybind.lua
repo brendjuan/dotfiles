@@ -7,7 +7,7 @@ local mod = enum.modifier
 local direction = enum.direction
 
 local MODKEY = mod.LOGO
-local TERMINAL = "kitty"
+local TOOL_TERMINAL = "kitty -o tab_bar_style=hidden"
 
 if cwc.is_nested() then
     MODKEY = mod.ALT
@@ -411,7 +411,8 @@ bind_release(MODKEY, "r", function()
     cwc.spawn_with_shell(
         'pkill rofi; sleep 0.05 && '
         .. '. "$HOME/.config/cwc/scripts/theme.sh"; load_theme_assets; '
-        .. 'rofi -show drun -icon-theme "Papirus-dark" -show-icons -normal-window -steal-focus -theme "$ROFI_THEME"')
+        .. 'rofi -show drun -terminal "' .. TOOL_TERMINAL .. '" '
+        .. '-icon-theme "Papirus-dark" -show-icons -normal-window -steal-focus -theme "$ROFI_THEME"')
 end, { description = "application launcher", group = "launcher" })
 
 bind_release(MODKEY, "c", function()
@@ -560,7 +561,7 @@ kbd.bind({}, "XF86TouchpadToggle", function()
     end
 end, { exclusive = true })
 kbd.bind({}, "XF86Calculator", function()
-    cwc.spawn_with_shell(TERMINAL .. " -e python")
+    cwc.spawn_with_shell(TOOL_TERMINAL .. " -e python")
 end)
 kbd.bind({}, "XF86Mail", function()
     cwc.spawn_with_shell("thunderbird -addressbook")

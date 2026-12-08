@@ -5,7 +5,7 @@ load_theme_assets
 ROFI_OPTS=(-theme "$ROFI_THEME" -normal-window -steal-focus -i)
 
 declare -A commands=(
-    ["󰤥 Network (nmtui)"]="kitty --class float-term -e $HOME/.config/cwc/scripts/nmtui-themed.sh"
+    ["󰤥 Network (nmtui)"]="kitty -o tab_bar_style=hidden --class float-term -e $HOME/.config/cwc/scripts/nmtui-themed.sh"
     ["󰨞 VSCode Workspace"]="~/.config/cwc/rofi/vscode-workspace.sh"
     ["󰌁 High Contrast Toggle"]="~/.config/cwc/scripts/high-contrast.sh"
 )

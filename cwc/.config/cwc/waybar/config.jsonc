@@ -70,13 +70,13 @@
     "cpu": {
         "format": "󰻠 {usage}%",
         "interval": 5,
-        "on-click": "kitty --app-id float-term btop"
+        "on-click": "kitty -o tab_bar_style=hidden --app-id float-term btop"
     },
 
     "memory": {
         "format": "󰍛 {percentage}%",
         "interval": 5,
-        "on-click": "kitty --app-id float-term btop"
+        "on-click": "kitty -o tab_bar_style=hidden --app-id float-term btop"
     },
 
     "pulseaudio": {

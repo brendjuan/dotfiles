@@ -79,6 +79,7 @@ if [[ "${1:-}" == "details" ]]; then
         sleep 0.05
     done
     exec kitty --class float-term --title 'MOUSE' \
+        -o tab_bar_style=hidden \
         -o remember_window_size=no \
         -o initial_window_width=80c \
         -o initial_window_height=8c \
