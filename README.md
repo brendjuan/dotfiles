@@ -49,7 +49,9 @@ stow --no-folding -D -t "$HOME" kitty
 
 ### Install on macOS
 
-Follow the install steps above with Homebrew on your PATH. Accepting the dependency prompt runs `brew bundle` with the [Brewfile](Brewfile). The installer adds Oh My Zsh if `~/.oh-my-zsh` is missing and preserves your existing `.zshrc` for the backup step.
+Follow the install steps above with Homebrew on your PATH. Accepting the dependency prompt runs `brew bundle install --no-upgrade` with the [Brewfile](Brewfile) and disables automatic cleanup for that command. Homebrew can still upgrade dependencies required by a new install. The Brewfile grants trust to the `atlassian/acli/acli` formula.
+
+The installer reuses Claude Code if `claude` is on `PATH` and uses Anthropic's native installer if it is missing. It adds Oh My Zsh if `~/.oh-my-zsh` is missing and preserves your existing `.zshrc` for the backup step.
 
 `install.sh` detects macOS with `uname` and stows the packages in `MACOS_PACKAGES`.
 The [macOS](#macos) section lists which packages are included and why.

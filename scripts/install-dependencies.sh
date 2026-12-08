@@ -37,7 +37,7 @@ case "$1" in
             echo "Install Homebrew and add brew to PATH, then rerun install.sh." >&2
             exit 1
         fi
-        brew bundle --file="$DOTFILES_DIR/Brewfile"
+        HOMEBREW_NO_INSTALL_CLEANUP=1 brew bundle install --no-upgrade --file="$DOTFILES_DIR/Brewfile"
         ;;
     Linux)
         if ! command -v apt-get >/dev/null; then
