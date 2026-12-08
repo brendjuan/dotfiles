@@ -22,8 +22,12 @@ cwc.spawn_with_shell([[
 . "$HOME/.config/cwc/scripts/theme.sh"
 load_theme_assets
 dir="$HOME/.config/cwc/waybar"
+binary=waybar
+if [ -x "$HOME/.local/bin/waybar" ]; then
+    binary="$HOME/.local/bin/waybar"
+fi
 cp "$WAYBAR_STYLE" "$dir/style-active.css" &&
-    exec waybar -c "$dir/config.jsonc" -s "$dir/style-active.css"
+    exec "$binary" -c "$dir/config.jsonc" -s "$dir/style-active.css"
 ]])
 cwc.spawn_with_shell("playerctld daemon")
 cwc.spawn_with_shell([[
