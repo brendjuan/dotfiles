@@ -1,5 +1,4 @@
 local cwc = cwc
-local theme = require("desktop_theme")
 
 local plugins_folder = cwc.is_nested() and "./build/plugins" or cwc.get_datadir() .. "/plugins"
 cwc.plugin.load(plugins_folder .. "/cwcle.so")
@@ -45,7 +44,7 @@ cwc.setenv("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 cwc.spawn_with_shell(
     "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 
-cwc.spawn_with_shell("swayidle -w before-sleep '" .. theme.lock_command .. " -f'")
+cwc.spawn_with_shell([[swayidle -w before-sleep '"$HOME/.config/cwc/scripts/lock-screen.sh" --before-sleep']])
 
 cwc.spawn_with_shell("/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1")
 

@@ -1,6 +1,5 @@
 local cful = require("cuteful")
 local gears = require("gears")
-local theme = require("desktop_theme")
 local cwc = cwc
 
 local enum = cful.enum
@@ -23,7 +22,7 @@ kbd.bind({ MODKEY }, "Delete", function()
 end, { description = "trigger lua garbage collection", group = "cwc" })
 
 kbd.bind({ MODKEY, mod.SHIFT }, "Delete", function()
-    cwc.spawn_with_shell(theme.lock_command)
+    cwc.spawn_with_shell([["$HOME/.config/cwc/scripts/lock-screen.sh"]])
 end, { description = "lock screen", group = "cwc" })
 
 kbd.bind({ MODKEY }, "Escape", function()

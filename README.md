@@ -174,6 +174,8 @@ Key bindings live in `cwc/.config/cwc/keybind.lua`. `MOD+F2` lists them in rofi.
 `MOD+CTRL+R` reloads the compositor config. `MOD+C` opens a menu of custom commands.
 `MOD` plus either brightness key or `Super+Alt+Up/Down` moves active external monitors to a shared brightness level in five-percentage-point steps. The session needs read and write access to the monitors' I²C devices.
 
+With `MOD+Shift+Delete` or a lock before suspend, displays power off after 120 seconds of inactivity on the lock screen. A keypress or mouse movement wakes the displays. Set the delay with `lock_idle_seconds` in `cwc/.config/cwc/scripts/lock-screen.sh`.
+
 ### High-contrast mode
 
 `MOD+F6`, the waybar button, and the `MOD+C` menu all run `scripts/high-contrast.sh`.

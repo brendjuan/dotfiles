@@ -7,5 +7,4 @@ local glitchcore = name == "glitchcore"
 
 return {
     glitchcore = glitchcore,
-    lock_command = glitchcore and 'swaylock -C "$HOME/.config/swaylock/glitchcore.conf"' or "swaylock",
 }
