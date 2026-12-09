@@ -110,11 +110,28 @@ window#waybar {
 #backlight,
 #cpu,
 #memory,
+#custom-ai-usage,
 #pulseaudio,
 #battery,
 #clock {
     padding: 0 8px;
     border-left: 1px solid alpha(@outline, 0.7);
+}
+
+#custom-ai-usage {
+    color: @accent;
+}
+
+#custom-ai-usage.warning {
+    color: @warning;
+}
+
+#custom-ai-usage.critical {
+    color: @urgent;
+}
+
+#custom-ai-usage.unavailable {
+    color: @muted;
 }
 
 #custom-external-brightness {

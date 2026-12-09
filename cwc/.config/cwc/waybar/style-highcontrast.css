@@ -111,10 +111,20 @@ window#waybar {
     border-left: 1px solid #cccccc;
 }
 
-#memory {
+#memory,
+#custom-ai-usage {
     padding: 0 8px;
     color: #000000;
     border-left: 1px solid #cccccc;
+}
+
+#custom-ai-usage.warning {
+    color: #994400;
+}
+
+#custom-ai-usage.critical {
+    color: #cc0000;
+    font-weight: bold;
 }
 
 #pulseaudio {

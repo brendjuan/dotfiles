@@ -4,7 +4,7 @@
     "height": 16,
     "modules-left": ["dwl/tags"],
     "modules-center": ["wlr/taskbar"],
-    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "dwl/window", "backlight", "custom/external-brightness", "cpu", "memory", "pulseaudio", "battery", "clock"],
+    "modules-right": ["tray", "custom/mouse", "custom/highcontrast", "custom/recording", "dwl/window", "backlight", "custom/external-brightness", "cpu", "memory", "custom/ai-usage", "pulseaudio", "battery", "clock"],
 
     "tray": {
         "icon-size": 14,
@@ -77,6 +77,17 @@
         "format": "󰍛 {percentage}%",
         "interval": 5,
         "on-click": "kitty -o tab_bar_style=hidden --app-id float-term btop"
+    },
+
+    "custom/ai-usage": {
+        "exec": "~/.config/cwc/scripts/ai-usage.py",
+        "format": "󰚩 {text}",
+        "return-type": "json",
+        "hide-empty-text": true,
+        "interval": 300,
+        "exec-on-event": false,
+        "on-click": "xdg-open https://chatgpt.com/codex/settings/usage",
+        "on-click-right": "xdg-open https://github.com/settings/billing/usage"
     },
 
     "pulseaudio": {

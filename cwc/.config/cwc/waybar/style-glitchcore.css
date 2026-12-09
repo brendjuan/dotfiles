@@ -114,10 +114,23 @@ window#waybar {
     border-left: 1px solid rgba(0, 255, 180, 0.20);
 }
 
-#memory {
+#memory,
+#custom-ai-usage {
     padding: 0 8px;
     color: #00ffb4;
     border-left: 1px solid rgba(0, 255, 180, 0.20);
+}
+
+#custom-ai-usage.warning {
+    color: #ff5500;
+}
+
+#custom-ai-usage.critical {
+    color: #ff0050;
+}
+
+#custom-ai-usage.unavailable {
+    color: rgba(0, 255, 180, 0.6);
 }
 
 #pulseaudio {

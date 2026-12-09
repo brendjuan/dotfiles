@@ -189,6 +189,8 @@ The VS Code integration requires a settings file that parses as plain JSON. With
 
 - `custom/mouse` reads battery status from Linux sysfs. The click actions use `mx` to show device details or set DPI. The Linux installer sets up mouse access. If you stow the `mx` package separately, run `mx setup` once.
 - External display brightness appears beside the laptop backlight reading while an external display is connected and reports DDC/CI brightness.
+- `custom/ai-usage` shows remaining quota for each signed-in CLI and refreshes every five minutes. The widget is hidden when neither CLI is signed in. Hover for the reported windows and their reset times. Left-click opens Codex usage and right-click opens GitHub billing usage. Sign in with `codex login` (ChatGPT) and `copilot login`.
+- For a personally billed Copilot AI-credit plan, set `COPILOT_AI_CREDIT_ALLOWANCE` in Waybar's environment to the monthly allowance shown in GitHub billing. The widget then reads the personal AI-credit usage report via `gh`, which needs a fine-grained token with **Plan** read access. See the [quota API and existing widget research](docs/waybar-ai-usage.md).
 
 ## mx
 
